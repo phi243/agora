@@ -4,7 +4,7 @@ name: Catalogue
 
 on:
   release:
-    types: [published, edited, deleted, unpublished, prereleased, released]
+    types: [published, edited, deleted, unpublished]
   push:
     branches: [main]
   workflow_dispatch:
@@ -50,5 +50,9 @@ jobs:
       name: github-pages
       url: ${{ steps.deploiement.outputs.page_url }}
     steps:
+      # Identifiant de déploiement unique : sinon, deux releases publiées sans nouveau commit
+      # porteraient le même identifiant et GitHub Pages garderait l'ancienne page.
       - id: deploiement
         uses: actions/deploy-pages@v5
+        env:
+          GITHUB_SHA: ${{ github.sha }}-${{ github.run_id }}-${{ github.run_attempt }}
