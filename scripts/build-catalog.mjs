@@ -185,7 +185,8 @@ async function main() {
     if (apkAssets.length > 1) probleme(tag, 'plusieurs APK joints : seul le premier est utilisé');
     const apkAsset = apkAssets[0];
     const lienSite = text(fiche.lienSite, 500);
-    if (!apkAsset && !lienSite) probleme(tag, "ni APK joint, ni lienSite dans fiche.json : la version n'apparaît que dans l'historique");
+    // Une ancienne version importée (avec dateSortie) peut ne plus avoir d'APK : c'est normal.
+    if (!apkAsset && !lienSite && !fiche.dateSortie) probleme(tag, "ni APK joint, ni lienSite dans fiche.json : la version n'apparaît que dans l'historique");
 
     const version = {
       tag,
