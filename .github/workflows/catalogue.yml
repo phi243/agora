@@ -62,7 +62,8 @@ jobs:
             const { data } = await github.rest.actions.listWorkflowRunArtifacts({ owner, repo, run_id: context.runId });
             const artefact = data.artifacts.find((a) => a.name === 'github-pages');
             if (!artefact) throw new Error('Artefact github-pages introuvable');
-            const version = `${context.sha}-${context.runId}-${process.env.GITHUB_RUN_ATTEMPT}`;
+            // 40 caractères hexadécimaux, comme un identifiant de commit, mais unique à chaque publication.
+            const version = require('crypto').createHash('sha1').update(`${context.sha}-${context.runId}-${process.env.GITHUB_RUN_ATTEMPT}`).digest('hex');
             const oidc = await core.getIDToken();
             const dep = await github.request('POST /repos/{owner}/{repo}/pages/deployments', {
               owner, repo, artifact_id: artefact.id, pages_build_version: version, oidc_token: oidc,
