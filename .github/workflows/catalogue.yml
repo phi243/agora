@@ -1,0 +1,54 @@
+# Reconstruit le catalogue (catalog.json) et la page web, puis les publie sur GitHub Pages.
+# Se lance tout seul : à chaque release publiée, modifiée ou supprimée, et à chaque changement du code.
+name: Catalogue
+
+on:
+  release:
+    types: [published, edited, deleted, unpublished, prereleased, released]
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# Une seule publication à la fois ; si plusieurs releases arrivent d'un coup, la dernière les inclut toutes.
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  construire:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: main
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Page web
+        run: npm run build:web
+      - name: Catalogue
+        run: node scripts/build-catalog.mjs dist
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+      - uses: actions/configure-pages@v6
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: dist
+
+  publier:
+    needs: construire
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploiement.outputs.page_url }}
+    steps:
+      - id: deploiement
+        uses: actions/deploy-pages@v5

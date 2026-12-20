@@ -1,0 +1,118 @@
+import { useRef, type ReactNode } from 'react';
+import { t } from '../i18n';
+import { aUneMiseAJour, estNatif } from '../lib/catalogue';
+import { basculerProprio } from '../lib/actions';
+import { aller, retour, useRoute } from '../lib/route';
+import { useEtat } from '../lib/store';
+import { formatDateHeure } from '../lib/format';
+import { Frise, IcoCle, IcoGrille, IcoHorsLigne, IcoMaj, IcoReglages, IcoRetour, Logo } from './Icones';
+
+// Le logo : un appui long de 3 secondes active ou désactive le mode propriétaire (geste caché).
+export function LogoAgora({ taille = 34 }: { taille?: number }) {
+  const minuteur = useRef<number | null>(null);
+  const stop = () => {
+    if (minuteur.current) window.clearTimeout(minuteur.current);
+    minuteur.current = null;
+  };
+  return (
+    <div
+      className="logo-geste"
+      onPointerDown={() => {
+        stop();
+        minuteur.current = window.setTimeout(() => {
+          minuteur.current = null;
+          basculerProprio();
+        }, 3000);
+      }}
+      onPointerUp={stop}
+      onPointerCancel={stop}
+      onPointerLeave={stop}
+      onContextMenu={(e) => e.preventDefault()}
+    >
+      <Logo taille={taille} />
+    </div>
+  );
+}
+
+export function BadgeProprio() {
+  const proprio = useEtat((e) => e.proprio);
+  if (!proprio) return null;
+  return (
+    <span className="badge-proprio">
+      <IcoCle />
+      {t('proprio.badge')}
+    </span>
+  );
+}
+
+export function EnteteEcran({ titre, surTitre, defautRetour = '', droite }: { titre?: string; surTitre?: string; defautRetour?: string; droite?: ReactNode }) {
+  return (
+    <div className="entete-ecran">
+      <button className="bouton-icone" onClick={() => retour(defautRetour)} aria-label={t('commun.retour')}>
+        <IcoRetour />
+      </button>
+      <div className="entete-ecran-titre">
+        {surTitre && <span className="sourdine">{surTitre}</span>}
+        {titre && <span>{titre}</span>}
+      </div>
+      <div className="entete-ecran-droite">
+        <BadgeProprio />
+        {droite}
+      </div>
+    </div>
+  );
+}
+
+export function BandeauHorsLigne() {
+  const horsLigne = useEtat((e) => e.horsLigne);
+  const enregistreLe = useEtat((e) => e.enregistreLe);
+  const catalogue = useEtat((e) => e.catalogue);
+  if (!horsLigne || !catalogue) return null;
+  return (
+    <div className="bandeau bandeau-hors-ligne" role="status">
+      <IcoHorsLigne />
+      <p>
+        <strong>{t('reseau.horsLigne')}</strong> {t('reseau.horsLigneTexte', { date: formatDateHeure(enregistreLe) })}
+      </p>
+    </div>
+  );
+}
+
+export function BarreNav() {
+  const route = useRoute();
+  const catalogue = useEtat((e) => e.catalogue);
+  const installees = useEtat((e) => e.installees);
+  const n = estNatif()
+    ? (catalogue?.applis || []).filter((a) => a.paquet && aUneMiseAJour(a, installees[a.paquet])).length
+    : 0;
+  const onglets = [
+    { cle: 'catalogue', chemin: '', libelle: t('nav.catalogue'), Ico: IcoGrille, actif: route.ecran === 'catalogue' || route.ecran === 'fiche' || route.ecran === 'historique' },
+    ...(estNatif()
+      ? [{ cle: 'maj', chemin: 'mises-a-jour', libelle: n ? t('nav.misesAJourN', { n }) : t('nav.misesAJour'), Ico: IcoMaj, actif: route.ecran === 'misesAJour' }]
+      : []),
+    { cle: 'reglages', chemin: 'reglages', libelle: t('nav.reglages'), Ico: IcoReglages, actif: route.ecran === 'reglages' },
+  ];
+  return (
+    <nav className="barre-nav" aria-label={t('nav.principale')}>
+      <div className="barre-nav-interne" style={{ gridTemplateColumns: `repeat(${onglets.length}, minmax(0, 1fr))` }}>
+        {onglets.map(({ cle, chemin, libelle, Ico, actif }) => (
+          <a
+            key={cle}
+            href={`#/${chemin}`}
+            className={actif ? 'onglet actif' : 'onglet'}
+            aria-current={actif ? 'page' : undefined}
+            onClick={(e) => {
+              e.preventDefault();
+              aller(chemin);
+            }}
+          >
+            <Ico />
+            <span>{libelle}</span>
+          </a>
+        ))}
+      </div>
+    </nav>
+  );
+}
+
+export { Frise };
