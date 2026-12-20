@@ -1,10 +1,9 @@
 # Reconstruit le catalogue (catalog.json) et la page web, puis les publie sur GitHub Pages.
-# Se lance tout seul : à chaque release publiée, modifiée ou supprimée, et à chaque changement du code.
+# Se lance tout seul : à chaque release publiée, modifiée ou supprimée (via release.yml),
+# et à chaque changement du code. « gh workflow run catalogue.yml --repo phi243/agora » le relance à la main.
 name: Catalogue
 
 on:
-  release:
-    types: [published, edited, deleted, unpublished]
   push:
     branches: [main]
   workflow_dispatch:
