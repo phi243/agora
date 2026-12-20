@@ -11,6 +11,7 @@ on:
 
 permissions:
   contents: read
+  actions: read
   pages: write
   id-token: write
 
@@ -50,9 +51,32 @@ jobs:
       name: github-pages
       url: ${{ steps.deploiement.outputs.page_url }}
     steps:
-      # Identifiant de déploiement unique : sinon, deux releases publiées sans nouveau commit
-      # porteraient le même identifiant et GitHub Pages garderait l'ancienne page.
+      # Comme actions/deploy-pages, mais avec un identifiant unique à chaque publication :
+      # deux releases publiées sans nouveau commit auraient sinon le même identifiant,
+      # et GitHub Pages garderait l'ancienne page.
       - id: deploiement
-        uses: actions/deploy-pages@v5
-        env:
-          GITHUB_SHA: ${{ github.sha }}-${{ github.run_id }}-${{ github.run_attempt }}
+        uses: actions/github-script@v9
+        with:
+          script: |
+            const { owner, repo } = context.repo;
+            const { data } = await github.rest.actions.listWorkflowRunArtifacts({ owner, repo, run_id: context.runId });
+            const artefact = data.artifacts.find((a) => a.name === 'github-pages');
+            if (!artefact) throw new Error('Artefact github-pages introuvable');
+            const version = `${context.sha}-${context.runId}-${process.env.GITHUB_RUN_ATTEMPT}`;
+            const oidc = await core.getIDToken();
+            const dep = await github.request('POST /repos/{owner}/{repo}/pages/deployments', {
+              owner, repo, artifact_id: artefact.id, pages_build_version: version, oidc_token: oidc,
+            });
+            const id = dep.data.id || dep.data.status_url.split('/').pop();
+            core.info(`Déploiement ${version} (id ${id})`);
+            for (let i = 0; i < 120; i++) {
+              await new Promise((r) => setTimeout(r, 5000));
+              const etat = await github.request('GET /repos/{owner}/{repo}/pages/deployments/{id}', { owner, repo, id });
+              core.info(`État : ${etat.data.status}`);
+              if (etat.data.status === 'succeed') {
+                core.setOutput('page_url', dep.data.page_url);
+                return;
+              }
+              if (/fail|error|cancel|lost/i.test(etat.data.status)) throw new Error(`Publication échouée : ${etat.data.status}`);
+            }
+            throw new Error('Publication trop longue');
