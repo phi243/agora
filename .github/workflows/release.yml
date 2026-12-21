@@ -5,7 +5,8 @@ name: Release modifiée
 
 on:
   release:
-    types: [published, edited, deleted, unpublished]
+    # « released » : une version de test rendue publique (GitHub n'envoie pas « edited » dans ce cas).
+    types: [published, released, edited, deleted, unpublished]
 
 permissions:
   actions: write
