@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useLayoutEffect } from 'react';
 import { SystemBars, SystemBarsStyle } from '@capacitor/core';
 import { Capacitor } from '@capacitor/core';
 
@@ -31,7 +31,7 @@ export function majBarre() {
 window.addEventListener('scroll', majBarre, { passive: true });
 
 export function useDecor(couleur: string, iconesClaires: boolean, seuil: number) {
-  useEffect(() => {
+  useLayoutEffect(() => {
     decor = { couleur, iconesClaires, seuil };
     majBarre();
     return () => {
