@@ -1,18 +1,18 @@
 <?xml version="1.0" encoding="utf-8"?>
-<manifest xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:tools="http://schemas.android.com/tools">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
     <!-- Lire le catalogue et télécharger les applis -->
     <uses-permission android:name="android.permission.INTERNET" />
     <!-- Installer et mettre à jour les applis du catalogue (l'utilisateur l'autorise une fois) -->
     <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
-    <!-- Mises à jour sans confirmation quand Android l'accepte (Android 12 et plus) -->
-    <uses-permission android:name="android.permission.UPDATE_PACKAGES_WITHOUT_USER_ACTION" />
-    <!-- Proposer de désinstaller une appli signée avec une autre clé -->
-    <uses-permission android:name="android.permission.REQUEST_DELETE_PACKAGES" />
-    <!-- Voir quelles applis du catalogue sont installées, et en quelle version -->
-    <uses-permission android:name="android.permission.QUERY_ALL_PACKAGES"
-        tools:ignore="QueryAllPackagesPermission" />
+    <!-- Voir si les applis du catalogue sont installées, et en quelle version :
+         seulement les applis qui ont une icône sur l'écran d'accueil (pas de permission « toutes les applis »). -->
+    <queries>
+        <intent>
+            <action android:name="android.intent.action.MAIN" />
+            <category android:name="android.intent.category.LAUNCHER" />
+        </intent>
+    </queries>
 
     <application
         android:allowBackup="true"

@@ -157,6 +157,7 @@ function dialogueSignature(a: Appli) {
       <>
         <P>{t('dialogues.signatureTexte', { nom: a.nom })}</P>
         <P>{t('dialogues.signatureSolution', { nom: a.nom })}</P>
+        <P>{t('dialogues.signatureEtapes', { nom: a.nom })}</P>
       </>
     ),
     actions: [
@@ -301,6 +302,11 @@ async function installerMaintenant(a: Appli, v: Version): Promise<boolean> {
 function traiterResultat(a: Appli, v: Version, r: ResultatInstallation, etaitInstallee: boolean): boolean {
   const nom = a.nom;
   const msg = r.message || '';
+  // Refus de Play Protect (la protection de Google) : Android l'indique par « VERIFICATION_FAILURE ».
+  if (r.statut !== 'succes' && /VERIFICATION_FAILURE|verification/i.test(msg)) {
+    dialogueSimple(t('dialogues.bloqueTitre'), t('dialogues.bloqueTexte', { nom }), msg, () => installer(a, v));
+    return false;
+  }
   switch (r.statut) {
     case 'succes':
       toast(t(etaitInstallee ? 'dialogues.miseAJourOk' : 'dialogues.installeeOk', { nom }));

@@ -141,7 +141,13 @@ Pour chaque version déjà sortie (notes prises dans le CHANGELOG, réécrites e
 
 Agora ne propose d'installer que la dernière version : les anciennes servent à l'historique.
 
-## 8. Une appli qui n'est qu'un site
+## 8. Play Protect
+
+Play Protect (la protection de Google intégrée à Android) analyse chaque appli installée hors du Play Store.
+Une appli nouvelle peut être signalée à tort ; Agora l'explique alors à l'utilisateur. Rien à faire de ton côté,
+à part publier un APK propre, toujours signé avec la même clé, sans permission inutile.
+
+## 9. Une appli qui n'est qu'un site
 
 Pas d'APK : `fiche.json` avec `"lienSite": "https://…"` (sans `paquet` ni `versionCode`), et la même commande.
 Agora affiche un bouton « Visiter ».

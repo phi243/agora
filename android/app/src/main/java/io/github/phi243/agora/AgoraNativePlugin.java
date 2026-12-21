@@ -287,10 +287,6 @@ public class AgoraNativePlugin extends Plugin {
                 params.setAppPackageName(paquet);
                 params.setSize(fichier.length());
                 params.setInstallReason(PackageManager.INSTALL_REASON_USER);
-                if (Build.VERSION.SDK_INT >= 31) {
-                    // Si Agora a déjà installé cette appli, Android peut faire la mise à jour sans redemander.
-                    params.setRequireUserAction(PackageInstaller.SessionParams.USER_ACTION_NOT_REQUIRED);
-                }
                 int sessionId = installeur.createSession(params);
                 try (PackageInstaller.Session session = installeur.openSession(sessionId)) {
                     try (InputStream in = new FileInputStream(fichier); OutputStream out = session.openWrite("base.apk", 0, fichier.length())) {
@@ -360,26 +356,36 @@ public class AgoraNativePlugin extends Plugin {
     protected void handleOnResume() {
         super.handleOnResume();
         if (installations.isEmpty()) return;
-        main.postDelayed(() -> {
-            PackageInstaller installeur = getContext().getPackageManager().getPackageInstaller();
-            for (Map.Entry<Integer, EnCours> entree : installations.entrySet()) {
-                int id = entree.getKey();
-                if (installeur.getSessionInfo(id) != null) continue; // toujours en cours
-                EnCours e = installations.remove(id);
-                if (e == null) continue;
-                long installee = -1;
-                try {
-                    installee = PackageInfoCompat.getLongVersionCode(infosPaquet(e.paquet, false));
-                } catch (Exception ignored) {
-                    // pas installée
-                }
-                if (e.versionCode > 0 && installee == e.versionCode) {
-                    resultat(e.call, PackageInstaller.STATUS_SUCCESS, "");
-                } else {
-                    resultat(e.call, PackageInstaller.STATUS_FAILURE_ABORTED, "fenêtre de confirmation fermée");
-                }
+        // 1re vérification après 2,5 s ; si l'installation a disparu sans nouvelles, on laisse encore
+        // 5 s à Android pour envoyer son résultat (par exemple un blocage par Play Protect) avant de conclure.
+        main.postDelayed(() -> verifierInstallations(false), 2500);
+    }
+
+    private void verifierInstallations(boolean derniereChance) {
+        PackageInstaller installeur = getContext().getPackageManager().getPackageInstaller();
+        boolean attendre = false;
+        for (Map.Entry<Integer, EnCours> entree : installations.entrySet()) {
+            int id = entree.getKey();
+            if (installeur.getSessionInfo(id) != null) continue; // toujours en cours
+            if (!derniereChance) {
+                attendre = true;
+                continue;
             }
-        }, 2500);
+            EnCours e = installations.remove(id);
+            if (e == null) continue;
+            long installee = -1;
+            try {
+                installee = PackageInfoCompat.getLongVersionCode(infosPaquet(e.paquet, false));
+            } catch (Exception ignored) {
+                // pas installée
+            }
+            if (e.versionCode > 0 && installee == e.versionCode) {
+                resultat(e.call, PackageInstaller.STATUS_SUCCESS, "");
+            } else {
+                resultat(e.call, PackageInstaller.STATUS_FAILURE_ABORTED, "fenêtre de confirmation fermée");
+            }
+        }
+        if (attendre) main.postDelayed(() -> verifierInstallations(true), 5000);
     }
 
     // ---------- Ouvrir, désinstaller, nettoyer ----------
@@ -411,8 +417,10 @@ public class AgoraNativePlugin extends Plugin {
 
     @PluginMethod
     public void uninstall(PluginCall call) {
+        // Ouvre la page de l'appli dans les réglages d'Android, où l'on touche « Désinstaller ».
+        // (Pas de permission de désinstallation : Agora en demande le moins possible.)
         String paquet = call.getString("packageName");
-        Intent intent = new Intent(Intent.ACTION_DELETE, Uri.parse("package:" + paquet));
+        Intent intent = new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:" + paquet));
         startActivityForResult(call, intent, "retourDesinstallation");
     }
 
