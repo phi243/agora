@@ -11,5 +11,7 @@ public class MainActivity extends BridgeActivity {
         registerPlugin(AgoraNativePlugin.class);
         super.onCreate(savedInstanceState);
         EdgeToEdge.enable(this);
+        // Tant que la page se charge, le fond est déjà celui d'Agora (clair ou sombre).
+        getBridge().getWebView().setBackgroundColor(getColor(R.color.agora_fond));
     }
 }

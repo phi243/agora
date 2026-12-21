@@ -36,7 +36,10 @@ export function App() {
   useEffect(() => {
     chargerCatalogue();
     if (getEtat().proprio) chargerTelechargements();
-    if (!estNatif()) return;
+    // Dès que la connexion revient, le bandeau « Pas de connexion » disparaît tout seul.
+    const reconnecte = () => chargerCatalogue();
+    window.addEventListener('online', reconnecte);
+    if (!estNatif()) return () => window.removeEventListener('online', reconnecte);
     const ecouteurs = [
       AppNative.addListener('backButton', () => {
         if (getEtat().dialogue) fermerDialogue();
@@ -50,6 +53,7 @@ export function App() {
       }),
     ];
     return () => {
+      window.removeEventListener('online', reconnecte);
       ecouteurs.forEach((p) => p.then((h) => h.remove()));
     };
   }, []);

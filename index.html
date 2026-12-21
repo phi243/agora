@@ -4,12 +4,19 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="color-scheme" content="light dark" />
-    <meta name="theme-color" content="#F5F2EB" media="(prefers-color-scheme: light)" />
-    <meta name="theme-color" content="#12161D" media="(prefers-color-scheme: dark)" />
+    <meta name="theme-color" content="#1652CC" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#08102E" media="(prefers-color-scheme: dark)" />
     <meta name="description" content="Agora : toutes mes applis au même endroit. Télécharge-les, vois ce qui change à chaque version." />
     <link rel="icon" href="./favicon.png" />
     <link rel="apple-touch-icon" href="./favicon.png" />
     <title>Agora</title>
+    <script>
+      // Le bon thème dès la première image : pas d'éclair blanc quand Agora s'ouvre la nuit.
+      try {
+        var t = JSON.parse(localStorage.getItem('agora.theme') || '"auto"');
+        document.documentElement.dataset.theme = t === 'sombre' || (t === 'auto' && matchMedia('(prefers-color-scheme: dark)').matches) ? 'sombre' : 'clair';
+      } catch (e) {}
+    </script>
   </head>
   <body>
     <div id="root"></div>
