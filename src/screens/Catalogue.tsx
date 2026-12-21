@@ -18,7 +18,7 @@ import { useDecor } from '../lib/barre';
 import { styleAppli } from '../lib/couleurs';
 import { aller } from '../lib/route';
 import { ouvrirDialogue, useEtat } from '../lib/store';
-import { formatDate, ilYa, typo } from '../lib/format';
+import { formatDate, typo } from '../lib/format';
 import { BoutonAction } from '../components/BoutonAction';
 import { IconeAppli } from '../components/IconeAppli';
 import { ImageCache } from '../components/ImageCache';
@@ -35,6 +35,7 @@ function LigneAppli({ appli }: { appli: Appli }) {
   const proprio = useEtat((e) => e.proprio);
   const d = derniere(appli);
   const test = proprio ? derniereTest(appli) : null;
+  const connue = useEtat((e) => !!(appli.paquet && e.installees[appli.paquet])); // déjà installée : pas besoin de la décrire
   const meta =
     appli.type === 'site'
       ? `${t('catalogue.site')}${d ? ` · ${formatDate(d.date)}` : ''}`
@@ -47,7 +48,7 @@ function LigneAppli({ appli }: { appli: Appli }) {
         <IconeAppli appli={appli} taille={64} />
         <div className="ligne-appli-texte">
           <span className="ligne-appli-nom">{appli.nom}</span>
-          {appli.descriptionCourte && <span className="ligne-appli-desc">{appli.descriptionCourte}</span>}
+          {!connue && appli.descriptionCourte && <span className="ligne-appli-desc">{appli.descriptionCourte}</span>}
           <span className="ligne-appli-meta">
             {meta}
             {test && <span className="pastille pastille-test">{t('historique.test')} {test.version}</span>}
@@ -65,6 +66,7 @@ function LigneAppli({ appli }: { appli: Appli }) {
 function Vedette({ appli }: { appli: Appli }) {
   const d = derniere(appli);
   const resume = resumeNotes(d);
+  const connue = useEtat((e) => !!(appli.paquet && e.installees[appli.paquet]));
   const captures = appli.captures.slice(0, 3);
   return (
     <article className="vedette" style={styleAppli(appli)}>
@@ -82,7 +84,7 @@ function Vedette({ appli }: { appli: Appli }) {
           <IconeAppli appli={appli} taille={60} />
           <span className="ligne-appli-texte">
             <span className="vedette-nom">{appli.nom}</span>
-            {appli.descriptionCourte && <span className="ligne-appli-desc">{appli.descriptionCourte}</span>}
+            {!connue && appli.descriptionCourte && <span className="ligne-appli-desc">{appli.descriptionCourte}</span>}
           </span>
         </a>
         {d && resume && (
@@ -137,8 +139,6 @@ export function Catalogue() {
   const chargement = useEtat((e) => e.chargement);
   const installees = useEtat((e) => e.installees);
   const proprio = useEtat((e) => e.proprio);
-  const enregistreLe = useEtat((e) => e.enregistreLe);
-  const horsLigne = useEtat((e) => e.horsLigne);
   const [recherche, setRecherche] = useState<string | null>(null);
   useDecor('#1652CC', true, 170);
 
@@ -157,7 +157,7 @@ export function Catalogue() {
           <LogoAgora />
           <div className="marque">
             <h1 className="marque-nom">{t('app.nom')}</h1>
-            <div className="marque-slogan">{t('app.slogan')}</div>
+            {!estNatif() && <div className="marque-slogan">{t('app.slogan')}</div>}
           </div>
           <button
             className="bouton-rond"
@@ -206,7 +206,6 @@ export function Catalogue() {
           {proprio && catalogue && catalogue.problemes.length > 0 && (
             <section className="carte carte-alerte">
               <h2 className="carte-titre">{t('proprio.problemesTitre')}</h2>
-              <p className="petit">{t('proprio.problemesTexte')}</p>
               <ul className="liste-problemes">
                 {catalogue.problemes.map((p, i) => (
                   <li key={i}>
@@ -254,17 +253,13 @@ export function Catalogue() {
 
           {catalogue && !q && (
             <section className="partage">
-              <div>
-                <h2 className="partage-titre">{t('catalogue.partagerTitre')}</h2>
-                <p className="petit sourdine">{SITE.replace(/^https:\/\//, '').replace(/\/$/, '')}</p>
-              </div>
+              <h2 className="partage-titre">{t('catalogue.partagerTitre')}</h2>
               <button className="bouton bouton-doux" onClick={() => copier(SITE)}>
                 {t('catalogue.copierLien')}
               </button>
             </section>
           )}
 
-          {catalogue && !horsLigne && enregistreLe && <p className="ligne-etat">{t('catalogue.aJourIlYa', { quand: ilYa(enregistreLe) })}</p>}
         </main>
       </div>
     </div>

@@ -75,17 +75,8 @@ export const IcoOeil = ({ taille = 22, className, barre }: P & { barre?: boolean
     {barre && <path d="M4 4 L20 20" />}
   </svg>
 );
-export const IcoTelephone = ({ taille = 22, className }: P) => (
-  <svg {...base(taille)} className={className}><rect x="6.5" y="2.8" width="11" height="18.4" rx="2.6" /><path d="M10.8 18.2 H13.2" /></svg>
-);
 export const IcoActualiser = ({ taille = 22, className }: P) => (
   <svg {...base(taille)} className={className}><path d="M19.5 12 A7.5 7.5 0 1 1 17 6.4" /><path d="M17.4 2.8 V6.8 H13.4" /></svg>
-);
-export const IcoCode = ({ taille = 22, className }: P) => (
-  <svg {...base(taille)} className={className}><path d="M8 7 L3 12 L8 17" /><path d="M16 7 L21 12 L16 17" /></svg>
-);
-export const IcoLangue = ({ taille = 22, className }: P) => (
-  <svg {...base(taille)} className={className}><circle cx="12" cy="12" r="9" /><path d="M3 12 H21" /><path d="M12 3 C8.5 6.5 8.5 17.5 12 21 C15.5 17.5 15.5 6.5 12 3 Z" /></svg>
 );
 
 // Le logo : le même temple que l'icône de l'appli (assets/icone-agora.svg).

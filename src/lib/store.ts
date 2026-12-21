@@ -15,7 +15,7 @@ export interface Dialogue {
   actions: ActionDialogue[];
   ton?: 'info' | 'alerte' | 'cle';
   haut?: boolean; // en haut de l'écran, pour laisser la place au clavier
-  image?: string;
+  galerie?: { images: string[]; depart: number };
 }
 
 export interface Tache {

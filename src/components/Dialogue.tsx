@@ -1,7 +1,8 @@
 import { useEffect, useRef } from 'react';
 import { fermerDialogue, useEtat } from '../lib/store';
 import { t } from '../i18n';
-import { IcoAlerte, IcoCle, IcoFermer, IcoInfo } from './Icones';
+import { Galerie } from './Galerie';
+import { IcoAlerte, IcoCle, IcoInfo } from './Icones';
 
 // Boîte de dialogue au style d'Agora (jamais de popup système grise).
 export function Dialogue() {
@@ -40,15 +41,10 @@ export function Dialogue() {
 
   if (!d) return null;
 
-  if (d.image) {
+  if (d.galerie) {
     return (
-      <div className="voile voile-image" onClick={fermerDialogue}>
-        <div className="visionneuse" role="dialog" aria-modal="true" aria-label={d.titre} ref={boite}>
-          <img src={d.image} alt={d.titre} onClick={(e) => e.stopPropagation()} />
-          <button className="bouton-rond visionneuse-fermer" onClick={fermerDialogue} aria-label={t('commun.fermer')}>
-            <IcoFermer />
-          </button>
-        </div>
+      <div className="voile voile-image" role="dialog" aria-modal="true" aria-label={d.titre} ref={boite}>
+        <Galerie key={d.galerie.images[d.galerie.depart]} {...d.galerie} />
       </div>
     );
   }

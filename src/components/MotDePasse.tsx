@@ -34,7 +34,6 @@ export function FormulaireMotDePasse() {
   };
   return (
     <form className="formulaire-mdp" onSubmit={valider}>
-      <p id="mdp-aide">{t('proprio.motDePasseTexte')}</p>
       <div className={refus && !saisie ? 'champ champ-refus' : 'champ'} ref={champ}>
         <input
           id="mdp"
@@ -45,7 +44,7 @@ export function FormulaireMotDePasse() {
           value={saisie}
           placeholder={t('proprio.motDePasse')}
           aria-label={t('proprio.motDePasse')}
-          aria-describedby={refus ? 'mdp-refus' : 'mdp-aide'}
+          aria-describedby="mdp-refus"
           aria-invalid={refus > 0}
           autoComplete="off"
           autoCapitalize="none"

@@ -2,6 +2,12 @@
 
 Chaque section « ## x.y.z » devient les nouveautés de la release `agora-vx.y.z` (voir `scripts/publier-agora.mjs`).
 
+## 1.1.1
+
+- Images des applis en plein écran : glisse le doigt pour passer de l'une à l'autre.
+- Réglages plus simples, avec un seul bouton pour actualiser.
+- Moins de texte partout : une appli n'est décrite que tant que tu ne l'as pas installée.
+
 ## 1.1.0
 
 - Agora change de visage : un temple au bord de la mer t'accueille, de jour comme de nuit.

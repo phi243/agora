@@ -3,19 +3,14 @@ import { t, LANGUES, langueCourante } from '../i18n';
 import { DEPOT, estNatif, SITE } from '../lib/catalogue';
 import { autoriserInstallation, basculerProprio, chargerCatalogue, copier, ouvrirLien, partager } from '../lib/actions';
 import { setEtat, useEtat, type Theme } from '../lib/store';
-import { formatDateHeure } from '../lib/format';
-import { BadgeProprio } from '../components/Structure';
-import { IcoActualiser, IcoCle, IcoCode, IcoCopier, IcoExterne, IcoLangue, IcoPartager, IcoTelephone, Logo } from '../components/Icones';
+import { ilYa } from '../lib/format';
+import { IcoActualiser, IcoExterne } from '../components/Icones';
 
-function Rangee({ ico, titre, texte, children }: { ico: ReactNode; titre: string; texte?: ReactNode; children?: ReactNode }) {
+function Rangee({ titre, children }: { titre: string; children?: ReactNode }) {
   return (
     <div className="rangee">
-      <span className="rangee-ico">{ico}</span>
-      <div className="rangee-texte">
-        <h3>{titre}</h3>
-        {texte && <p>{texte}</p>}
-      </div>
-      {children && <div className="rangee-action">{children}</div>}
+      <h3 className="rangee-texte">{titre}</h3>
+      {children}
     </div>
   );
 }
@@ -24,7 +19,6 @@ export function Reglages() {
   const theme = useEtat((e) => e.theme);
   const peutInstaller = useEtat((e) => e.peutInstaller);
   const enregistreLe = useEtat((e) => e.enregistreLe);
-  const catalogue = useEtat((e) => e.catalogue);
   const chargement = useEtat((e) => e.chargement);
   const proprio = useEtat((e) => e.proprio);
   const versionAgora = useEtat((e) => e.versionAgora);
@@ -38,7 +32,6 @@ export function Reglages() {
     <div className="ecran">
       <header className="entete-simple">
         <h1 className="titre-ecran">{t('reglages.titre')}</h1>
-        <BadgeProprio />
       </header>
       <main className="contenu">
         <section className="bloc">
@@ -58,26 +51,21 @@ export function Reglages() {
         <section className="bloc">
           <h2 className="titre-section">{t('reglages.catalogue')}</h2>
           <div className="groupe">
-            {estNatif() && (
-              <Rangee ico={<IcoTelephone />} titre={t('reglages.autorisation')} texte={peutInstaller ? t('reglages.autorisationOui') : t('reglages.autorisationNon')}>
-                {!peutInstaller && (
-                  <button className="bouton bouton-principal" onClick={() => autoriserInstallation()}>
-                    {t('reglages.autoriser')}
-                  </button>
-                )}
-              </Rangee>
-            )}
-            <Rangee
-              ico={<IcoActualiser />}
-              titre={catalogue ? t('reglages.catalogueGenere', { date: formatDateHeure(catalogue.genereLe) }) : t('reglages.catalogue')}
-              texte={enregistreLe && t('reglages.catalogueEnregistre', { date: formatDateHeure(enregistreLe) })}
-            >
+            <Rangee titre={enregistreLe ? t('reglages.actualise', { quand: ilYa(enregistreLe) }) : t('reseau.jamaisCharge')}>
               <button className="bouton bouton-doux" disabled={chargement} onClick={() => chargerCatalogue(true)}>
+                <IcoActualiser taille={19} className={chargement ? 'tourne' : undefined} />
                 {t('reglages.actualiser')}
               </button>
             </Rangee>
-            <Rangee ico={<IcoLangue />} titre={t('reglages.langue')} texte={langues.length === 1 ? langues[0][1].nom : undefined}>
-              {langues.length > 1 && (
+            {estNatif() && peutInstaller === false && (
+              <Rangee titre={t('reglages.autorisation')}>
+                <button className="bouton bouton-principal" onClick={() => autoriserInstallation()}>
+                  {t('reglages.autoriser')}
+                </button>
+              </Rangee>
+            )}
+            {langues.length > 1 && (
+              <Rangee titre={t('reglages.langue')}>
                 <div className="segments" role="radiogroup" aria-label={t('reglages.langue')}>
                   {langues.map(([code, { nom }]) => (
                     <button key={code} role="radio" aria-checked={langueCourante() === code} className={langueCourante() === code ? 'segment actif' : 'segment'}>
@@ -85,18 +73,17 @@ export function Reglages() {
                     </button>
                   ))}
                 </div>
-              )}
-            </Rangee>
+              </Rangee>
+            )}
           </div>
         </section>
 
         <section className="bloc">
           <h2 className="titre-section">{t('reglages.partager')}</h2>
           <div className="groupe">
-            <Rangee ico={<IcoPartager />} titre={SITE.replace(/^https:\/\//, '').replace(/\/$/, '')} texte={t('reglages.partagerTexte')} />
+            <Rangee titre={SITE.replace(/^https:\/\//, '').replace(/\/$/, '')} />
             <div className="rangee-boutons groupe-boutons">
               <button className="bouton bouton-doux" onClick={() => copier(SITE)}>
-                <IcoCopier />
                 {t('catalogue.copierLien')}
               </button>
               <button className="bouton bouton-principal" onClick={() => partager('Agora', t('app.slogan'), SITE)}>
@@ -109,28 +96,18 @@ export function Reglages() {
         {proprio && (
           <section className="bloc">
             <h2 className="titre-section">{t('proprio.badge')}</h2>
-            <div className="groupe groupe-test">
-              <Rangee ico={<IcoCle taille={22} />} titre={t('proprio.actif')} texte={t('proprio.explication')} />
-              <div className="rangee-boutons groupe-boutons">
-                <button className="bouton bouton-test" onClick={() => basculerProprio()}>
-                  {t('proprio.desactiver')}
-                </button>
-              </div>
-            </div>
+            <button className="bouton bouton-test bouton-grand" onClick={() => basculerProprio()}>
+              {t('proprio.desactiver')}
+            </button>
           </section>
         )}
 
         <section className="bloc">
           <h2 className="titre-section">{t('reglages.aPropos')}</h2>
           <div className="groupe">
-            <Rangee ico={<Logo taille={44} />} titre={t('reglages.versionAgora', { version: versionAgora })} texte={t('app.slogan')} />
+            <Rangee titre={t('reglages.versionAgora', { version: versionAgora })} />
             <button className="rangee rangee-lien" onClick={() => ouvrirLien(`https://github.com/${DEPOT}`)}>
-              <span className="rangee-ico">
-                <IcoCode />
-              </span>
-              <span className="rangee-texte">
-                <span className="rangee-titre-lien">{t('reglages.codeSource')}</span>
-              </span>
+              <span className="rangee-texte rangee-titre-lien">{t('reglages.codeSource')}</span>
               <IcoExterne taille={20} />
             </button>
           </div>

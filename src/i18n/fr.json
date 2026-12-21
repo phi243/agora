@@ -19,7 +19,6 @@
     "reessayer": "Réessayer",
     "ok": "Compris",
     "copier": "Copier",
-    "copie": "Copié",
     "partager": "Partager",
     "lienCopie": "Lien copié",
     "rechercher": "Rechercher",
@@ -50,8 +49,6 @@
     "toutes": "Toutes les applis",
     "resultats": "Résultats",
     "nouveauDans": "Nouveau dans la {version}",
-    "nbApplis_one": "{n} appli",
-    "nbApplis_other": "{n} applis",
     "majDispo_one": "{n} mise à jour disponible",
     "majDispo_other": "{n} mises à jour disponibles",
     "rechercherPlaceholder": "Chercher une appli",
@@ -59,7 +56,6 @@
     "vide": "Le catalogue est vide pour l'instant. Les applis apparaîtront ici dès leur première publication.",
     "partagerTitre": "Partager mes applis",
     "copierLien": "Copier le lien",
-    "aJourIlYa": "Catalogue à jour · {quand}",
     "chargement": "Chargement du catalogue…",
     "site": "Site web",
     "testSeulement": "Test uniquement",
@@ -74,20 +70,16 @@
     "aideEtape1": "Touche « Télécharger » : le fichier APK arrive dans tes téléchargements.",
     "aideEtape2": "Ouvre-le depuis la notification, ou depuis l'appli Fichiers, dossier Téléchargements.",
     "aideEtape3": "Si Android le demande, autorise ton navigateur à installer des applis, reviens en arrière puis touche « Installer ».",
-    "aideEtape4": "Ces applis ne viennent pas du Play Store : Android peut afficher un avertissement. Il suffit de confirmer l'installation.",
-    "pasAndroid": "Ces applis s'installent sur un téléphone Android. Ouvre cette page sur ton téléphone pour les télécharger."
+    "aideEtape4": "Ces applis ne viennent pas du Play Store : Android peut afficher un avertissement. Il suffit de confirmer l'installation."
   },
   "fiche": {
-    "versionDate": "Version {version} · {date}",
     "surCeTelephone": "Sur ce téléphone : {version}",
     "nouveautesDepuis": "Nouveautés depuis ta version",
-    "deA": "De la {de} (sur ce téléphone) à la {a}",
     "infoVersion": "Version",
     "infoTaille": "Taille",
     "infoDate": "Mise à jour",
     "infoType": "Type",
     "infoSite": "Site web",
-    "toutVoir": "Voir les {n} versions",
     "nouveautes": "Nouveautés de la version {version}",
     "captures": "Captures d'écran",
     "capture": "Capture {n} de {total}",
@@ -100,16 +92,16 @@
     "pasDeNotes": "Pas de notes pour cette version.",
     "versionsTest": "Versions de test",
     "detailsTechniques": "Détails techniques",
-    "siteInfo": "Cette appli est un site : elle s'ouvre dans ton navigateur, rien à installer.",
-    "partagerTexte": "{nom} — à télécharger sur Agora"
+    "partagerTexte": "{nom} — à télécharger sur Agora",
+    "capturePrecedente": "Image précédente",
+    "captureSuivante": "Image suivante"
   },
   "historique": {
     "titre": "Historique des versions",
     "derniere": "Dernière",
     "surCeTelephone": "Sur ce téléphone",
     "test": "Test",
-    "fichierIndisponible": "Fichier plus disponible",
-    "dateImportee": "Sortie le {date}"
+    "fichierIndisponible": "Fichier plus disponible"
   },
   "tech": {
     "build": "Build",
@@ -129,25 +121,19 @@
   "proprio": {
     "badge": "Mode propriétaire",
     "active": "Mode propriétaire activé",
-    "actif": "Le mode est activé",
     "motDePasse": "Mot de passe",
-    "motDePasseTexte": "Tape ton mot de passe pour voir les versions de test et les détails techniques.",
     "motDePasseFaux": "Ce n'est pas le bon mot de passe.",
     "montrer": "Montrer le mot de passe",
     "cacher": "Cacher le mot de passe",
     "ouvrir": "Ouvrir",
     "verification": "Vérification…",
     "desactive": "Mode propriétaire désactivé",
-    "explication": "Ce mode range l'affichage, il ne cache rien : tout ce qui est publié reste public. Appui long de 3 secondes sur le logo Agora pour en sortir.",
     "problemesTitre": "Problèmes de publication",
-    "problemesTexte": "Ces releases n'ont pas pu être lues correctement :",
     "desactiver": "Quitter le mode propriétaire"
   },
   "maj": {
     "titre": "Mises à jour",
     "aucune": "Tout est à jour.",
-    "aucuneTexte": "Agora te préviendra ici dès qu'une nouvelle version d'une de tes applis sera publiée.",
-    "disponibles": "Disponibles",
     "aJour": "À jour",
     "nonInstallees": "Pas encore installées",
     "deA": "{de} → {a}"
@@ -159,24 +145,19 @@
     "themeClair": "Clair",
     "themeSombre": "Sombre",
     "langue": "Langue",
-    "langueFr": "Français",
-    "autorisation": "Installer des applis",
-    "autorisationOui": "Agora a le droit d'installer tes applis.",
-    "autorisationNon": "Agora n'a pas encore le droit d'installer tes applis. Android te le demandera à la première installation.",
-    "autoriser": "Autoriser maintenant",
+    "autorisation": "Droit d'installer des applis",
+    "autoriser": "Autoriser",
     "catalogue": "Catalogue",
-    "catalogueEnregistre": "Enregistré le {date}",
-    "catalogueGenere": "Publié le {date}",
     "actualiser": "Actualiser",
     "partager": "Partager Agora",
-    "partagerTexte": "La page web d'Agora : n'importe qui peut y télécharger mes applis, sans rien installer.",
     "aPropos": "À propos",
     "versionAgora": "Agora {version}",
-    "codeSource": "Le dépôt sur GitHub"
+    "codeSource": "Code source sur GitHub",
+    "actualise": "Actualisé {quand}"
   },
   "reseau": {
     "horsLigne": "Pas de connexion.",
-    "horsLigneTexte": "Tu vois le catalogue enregistré le {date}. Les installations reprendront avec le réseau.",
+    "horsLigneTexte": "Catalogue du {date}.",
     "jamaisCharge": "Impossible de charger le catalogue. Vérifie ta connexion à Internet puis réessaie.",
     "actualise": "Catalogue actualisé",
     "echecActualisation": "Pas de réseau : le catalogue n'a pas pu être actualisé."

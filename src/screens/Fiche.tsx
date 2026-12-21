@@ -38,19 +38,20 @@ export function Introuvable() {
 function Captures({ appli }: { appli: Appli }) {
   if (!appli.captures.length) return null;
   const total = appli.captures.length;
+  const images = appli.captures.map((c) => urlMedia(c)!);
   return (
     <section className="bloc">
       <h2 className="titre-section">{t('fiche.captures')}</h2>
       <div className="captures" tabIndex={0} aria-label={t('fiche.captures')}>
         {appli.captures.map((c, i) => {
-          const src = urlMedia(c)!;
+          const src = images[i];
           const titre = t('fiche.capture', { n: i + 1, total });
           return (
             <button
               key={c}
               className="capture"
               aria-label={titre}
-              onClick={() => ouvrirDialogue({ titre, corps: null, actions: [], image: src })}
+              onClick={() => ouvrirDialogue({ titre: t('fiche.captures'), corps: null, actions: [], galerie: { images, depart: i } })}
             >
               <ImageCache src={src} alt={titre} className="capture-img" />
             </button>
@@ -91,9 +92,8 @@ export function Fiche({ appli }: { appli: Appli }) {
         <div className="fiche-tete">
           <IconeAppli appli={appli} taille={104} />
           <h1 className="titre-fiche">{appli.nom}</h1>
-          {appli.descriptionCourte && <p className="fiche-accroche">{appli.descriptionCourte}</p>}
-          {inst && <div className="pastille pastille-egee">{t('fiche.surCeTelephone', { version: inst.versionName })}</div>}
-          {proprio && appli.paquet && <div className="mono sourdine">{appli.paquet}</div>}
+          {!inst && appli.descriptionCourte && <p className="fiche-accroche">{appli.descriptionCourte}</p>}
+          {inst && inst.versionName !== d?.version && <div className="pastille pastille-egee">{t('fiche.surCeTelephone', { version: inst.versionName })}</div>}
         </div>
         <BandeauHorsLigne />
 
@@ -116,12 +116,10 @@ export function Fiche({ appli }: { appli: Appli }) {
             </div>
           </dl>
         )}
-        {appli.type === 'site' && <p className="petit sourdine">{t('fiche.siteInfo')}</p>}
 
         {nouveautes.length > 0 ? (
           <section className="carte carte-appli">
             <h2 className="carte-titre">{t('fiche.nouveautesDepuis')}</h2>
-            <p className="carte-sous-titre">{t('fiche.deA', { de: inst!.versionName, a: d!.version })}</p>
             {nouveautes.map((v) => (
               <div key={v.tag} className="nouveaute">
                 <div className="nouveaute-version">
@@ -155,7 +153,7 @@ export function Fiche({ appli }: { appli: Appli }) {
           <section className="bloc">
             <h2 className="titre-section">{t('fiche.detailsTechniques')}</h2>
             <div className="carte carte-neutre">
-              <DetailsTechniques version={d} />
+              <DetailsTechniques version={d} paquet={appli.paquet} />
             </div>
           </section>
         )}

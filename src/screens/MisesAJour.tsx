@@ -59,11 +59,9 @@ export function MisesAJour() {
           <section className="tout-a-jour">
             <Couronne />
             <h2 className="titre-fiche">{t('maj.aucune')}</h2>
-            <p className="sourdine">{t('maj.aucuneTexte')}</p>
           </section>
         ) : (
           <section className="bloc">
-            <h2 className="titre-section">{t('catalogue.majDispo', { n: majs.length })}</h2>
             <ul className="liste-maj">
               {majs.map((a) => (
                 <Ligne key={a.id} appli={a} sousTitre={t('maj.deA', { de: installees[a.paquet!].versionName, a: derniere(a)!.version })}>

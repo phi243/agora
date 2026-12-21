@@ -6,13 +6,19 @@ import { useEtat } from '../lib/store';
 import { IcoCopier, IcoExterne } from './Icones';
 
 // Mode propriétaire : build, taille, empreinte, date et heure, commit, téléchargements, notes techniques.
-export function DetailsTechniques({ version }: { version: Version }) {
+export function DetailsTechniques({ version, paquet }: { version: Version; paquet?: string | null }) {
   const directs = useEtat((e) => e.telechargementsDirects);
   const apk = version.apk;
   const telechargements = apk ? directs[apk.assetId] ?? apk.telechargements : null;
   return (
     <div className="details-tech">
       <dl>
+        {paquet && (
+          <>
+            <dt>{t('tech.paquet')}</dt>
+            <dd className="mono">{paquet}</dd>
+          </>
+        )}
         <dt>{t('tech.build')}</dt>
         <dd>{version.versionCode ?? t('tech.inconnu')}</dd>
         {apk && (
