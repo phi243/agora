@@ -147,6 +147,9 @@ Play Protect (la protection de Google intégrée à Android) analyse chaque appl
 Une appli nouvelle peut être signalée à tort ; Agora l'explique alors à l'utilisateur. Rien à faire de ton côté,
 à part publier un APK propre, toujours signé avec la même clé, sans permission inutile.
 
+Garde aussi un `targetSdk` récent (35 ou plus) : c'est la condition d'Android pour qu'Agora puisse mettre à jour
+l'appli sans redemander « Voulez-vous mettre à jour cette appli ? ».
+
 ## 9. Une appli qui n'est qu'un site
 
 Pas d'APK : `fiche.json` avec `"lienSite": "https://…"` (sans `paquet` ni `versionCode`), et la même commande.

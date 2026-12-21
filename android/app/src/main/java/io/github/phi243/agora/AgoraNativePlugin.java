@@ -287,6 +287,11 @@ public class AgoraNativePlugin extends Plugin {
                 params.setAppPackageName(paquet);
                 params.setSize(fichier.length());
                 params.setInstallReason(PackageManager.INSTALL_REASON_USER);
+                // L'utilisateur vient de toucher « Mettre à jour » dans Agora : si c'est Agora qui a installé l'appli,
+                // Android n'a pas besoin de le redemander. Sinon, il affiche sa confirmation comme d'habitude.
+                if (Build.VERSION.SDK_INT >= 31) {
+                    params.setRequireUserAction(PackageInstaller.SessionParams.USER_ACTION_NOT_REQUIRED);
+                }
                 int sessionId = installeur.createSession(params);
                 try (PackageInstaller.Session session = installeur.openSession(sessionId)) {
                     try (InputStream in = new FileInputStream(fichier); OutputStream out = session.openWrite("base.apk", 0, fichier.length())) {

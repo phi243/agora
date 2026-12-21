@@ -2,6 +2,10 @@
 
 Chaque section « ## x.y.z » devient les nouveautés de la release `agora-vx.y.z` (voir `scripts/publier-agora.mjs`).
 
+## 1.1.2
+
+- Mises à jour plus directes : Android ne redemande plus « Voulez-vous mettre à jour ? » pour les applis installées par Agora.
+
 ## 1.1.1
 
 - Images des applis en plein écran : glisse le doigt pour passer de l'une à l'autre.

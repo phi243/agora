@@ -5,6 +5,9 @@
     <uses-permission android:name="android.permission.INTERNET" />
     <!-- Installer et mettre à jour les applis du catalogue (l'utilisateur l'autorise une fois) -->
     <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
+    <!-- Mettre à jour sans redemander « Voulez-vous mettre à jour ? » les applis qu'Agora a elle-même installées.
+         Android 12 ou plus ; une première installation demande toujours l'accord. -->
+    <uses-permission android:name="android.permission.UPDATE_PACKAGES_WITHOUT_USER_ACTION" />
     <!-- Voir si les applis du catalogue sont installées, et en quelle version :
          seulement les applis qui ont une icône sur l'écran d'accueil (pas de permission « toutes les applis »). -->
     <queries>
