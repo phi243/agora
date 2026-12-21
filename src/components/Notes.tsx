@@ -1,7 +1,9 @@
 import type { ReactNode } from 'react';
+import { typo } from '../lib/format';
 
 // Affiche les nouveautés écrites en Markdown simple : listes à puces, titres, gras, liens. Jamais de HTML brut.
-function enLigne(texte: string): ReactNode[] {
+function enLigne(brut: string): ReactNode[] {
+  const texte = typo(brut);
   const morceaux: ReactNode[] = [];
   const re = /\*\*([^*]+)\*\*|\[([^\]]+)\]\((https?:\/\/[^)\s]+)\)|`([^`]+)`/g;
   let dernier = 0;

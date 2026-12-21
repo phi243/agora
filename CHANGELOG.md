@@ -2,6 +2,15 @@
 
 Chaque section « ## x.y.z » devient les nouveautés de la release `agora-vx.y.z` (voir `scripts/publier-agora.mjs`).
 
+## 1.1.0
+
+- Agora change de visage : un temple au bord de la mer t'accueille, de jour comme de nuit.
+- La dernière appli sortie s'affiche en grand, avec ses images et ce qui est nouveau.
+- Chaque appli a sa couleur, et sa fiche montre tout de suite la version, la taille et la date.
+- L'historique est rangé mois par mois, et l'écran des mises à jour dit ce que chacune apporte.
+- Nouvelle icône pour Agora.
+- Le mode propriétaire demande maintenant un mot de passe.
+
 ## 1.0.0
 
 - Première version d'Agora : toutes tes applis au même endroit.

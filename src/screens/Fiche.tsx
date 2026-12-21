@@ -8,9 +8,11 @@ import {
   type Appli,
 } from '../lib/catalogue';
 import { lienFiche, partager } from '../lib/actions';
+import { useDecor } from '../lib/barre';
+import { couleurAppli, estClaire, styleAppli } from '../lib/couleurs';
 import { aller } from '../lib/route';
 import { ouvrirDialogue, useEtat } from '../lib/store';
-import { formatDate, formatDateCourte } from '../lib/format';
+import { formatDate, formatDateCourte, formatTaille } from '../lib/format';
 import { BoutonAction } from '../components/BoutonAction';
 import { DetailsTechniques } from '../components/DetailsTechniques';
 import { IconeAppli } from '../components/IconeAppli';
@@ -25,7 +27,7 @@ export function Introuvable() {
       <EnteteEcran />
       <main className="contenu">
         <p className="etat-vide">{t('fiche.introuvable')}</p>
-        <button className="bouton bouton-compact bouton-contour" onClick={() => aller('')}>
+        <button className="bouton bouton-principal" onClick={() => aller('')}>
           {t('fiche.retourCatalogue')}
         </button>
       </main>
@@ -38,7 +40,7 @@ function Captures({ appli }: { appli: Appli }) {
   const total = appli.captures.length;
   return (
     <section className="bloc">
-      <h2 className="etiquette-section">{t('fiche.captures')}</h2>
+      <h2 className="titre-section">{t('fiche.captures')}</h2>
       <div className="captures" tabIndex={0} aria-label={t('fiche.captures')}>
         {appli.captures.map((c, i) => {
           const src = urlMedia(c)!;
@@ -67,13 +69,16 @@ export function Fiche({ appli }: { appli: Appli }) {
   const nouveautes = inst ? nouveautesDepuis(appli, inst, proprio) : [];
   const toutes = versionsVisibles(appli, proprio);
   const tests = proprio ? appli.versions.filter((v) => v.test) : [];
+  const couleur = couleurAppli(appli);
+  useDecor(couleur, !estClaire(couleur), 120);
 
   return (
-    <div className="ecran">
+    <div className="ecran ecran-fiche" style={styleAppli(appli)}>
       <EnteteEcran
+        titre={appli.nom}
         droite={
           <button
-            className="bouton-icone"
+            className="bouton-rond"
             aria-label={t('commun.partager')}
             onClick={() => partager(appli.nom, t('fiche.partagerTexte', { nom: appli.nom }), lienFiche(appli))}
           >
@@ -81,26 +86,40 @@ export function Fiche({ appli }: { appli: Appli }) {
           </button>
         }
       />
+      <div className="fiche-aplat" aria-hidden />
       <main className="contenu">
-        <BandeauHorsLigne />
-
         <div className="fiche-tete">
-          <IconeAppli appli={appli} taille={76} />
-          <div className="fiche-tete-texte">
-            <h1 className="titre-fiche">{appli.nom}</h1>
-            {d && <div className="sourdine petit">{t('fiche.versionDate', { version: d.version, date: formatDate(d.date) })}</div>}
-            {inst && <div className="info-installee">{t('fiche.surCeTelephone', { version: inst.versionName })}</div>}
-            {proprio && appli.paquet && <div className="mono petit sourdine">{appli.paquet}</div>}
-          </div>
+          <IconeAppli appli={appli} taille={104} />
+          <h1 className="titre-fiche">{appli.nom}</h1>
+          {appli.descriptionCourte && <p className="fiche-accroche">{appli.descriptionCourte}</p>}
+          {inst && <div className="pastille pastille-egee">{t('fiche.surCeTelephone', { version: inst.versionName })}</div>}
+          {proprio && appli.paquet && <div className="mono sourdine">{appli.paquet}</div>}
         </div>
+        <BandeauHorsLigne />
 
         <div className="fiche-actions">
           <BoutonAction appli={appli} taille="grand" />
         </div>
+        {d && (
+          <dl className="fiche-infos">
+            <div>
+              <dt>{t('fiche.infoVersion')}</dt>
+              <dd>{d.version}</dd>
+            </div>
+            <div>
+              <dt>{t(d.apk ? 'fiche.infoTaille' : 'fiche.infoType')}</dt>
+              <dd>{d.apk ? formatTaille(d.apk.taille) : t('fiche.infoSite')}</dd>
+            </div>
+            <div>
+              <dt>{t('fiche.infoDate')}</dt>
+              <dd>{formatDate(d.date)}</dd>
+            </div>
+          </dl>
+        )}
         {appli.type === 'site' && <p className="petit sourdine">{t('fiche.siteInfo')}</p>}
 
         {nouveautes.length > 0 ? (
-          <section className="carte carte-terre">
+          <section className="carte carte-appli">
             <h2 className="carte-titre">{t('fiche.nouveautesDepuis')}</h2>
             <p className="carte-sous-titre">{t('fiche.deA', { de: inst!.versionName, a: d!.version })}</p>
             {nouveautes.map((v) => (
@@ -116,7 +135,7 @@ export function Fiche({ appli }: { appli: Appli }) {
         ) : (
           d &&
           d.notes && (
-            <section className="carte carte-terre">
+            <section className="carte carte-appli">
               <h2 className="carte-titre">{t('fiche.nouveautes', { version: d.version })}</h2>
               <Notes texte={d.notes} />
             </section>
@@ -127,21 +146,23 @@ export function Fiche({ appli }: { appli: Appli }) {
 
         {(appli.description || appli.descriptionCourte) && (
           <section className="bloc">
-            <h2 className="etiquette-section">{t('fiche.aPropos')}</h2>
+            <h2 className="titre-section">{t('fiche.aPropos')}</h2>
             <Notes texte={appli.description || appli.descriptionCourte} />
           </section>
         )}
 
         {proprio && d && (
           <section className="bloc">
-            <h2 className="etiquette-section">{t('fiche.detailsTechniques')} · {d.version}</h2>
-            <DetailsTechniques version={d} />
+            <h2 className="titre-section">{t('fiche.detailsTechniques')}</h2>
+            <div className="carte carte-neutre">
+              <DetailsTechniques version={d} />
+            </div>
           </section>
         )}
 
         {tests.length > 0 && (
           <section className="bloc">
-            <h2 className="etiquette-section">{t('fiche.versionsTest')}</h2>
+            <h2 className="titre-section">{t('fiche.versionsTest')}</h2>
             {tests.slice(0, 3).map((v) => (
               <div key={v.tag} className="carte carte-test">
                 <div className="version-ligne">
@@ -159,7 +180,7 @@ export function Fiche({ appli }: { appli: Appli }) {
         {toutes.length > 0 && (
           <a
             href={`#/appli/${appli.id}/historique`}
-            className="lien-ligne"
+            className="carte carte-neutre lien-ligne"
             onClick={(e) => {
               e.preventDefault();
               aller(`appli/${appli.id}/historique`);

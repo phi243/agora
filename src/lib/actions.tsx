@@ -12,6 +12,7 @@ import {
   type Appli,
   type Version,
 } from './catalogue';
+import { FormulaireMotDePasse } from '../components/MotDePasse';
 import { AgoraNative, type ResultatInstallation } from './native';
 import { fermerDialogue, getEtat, ouvrirDialogue, setEtat, setTache, toast } from './store';
 
@@ -68,11 +69,20 @@ export async function chargerTelechargements() {
   }
 }
 
+// Pour entrer dans le mode propriétaire, il faut le mot de passe ; pour en sortir, non.
 export function basculerProprio() {
-  const proprio = !getEtat().proprio;
-  setEtat({ proprio });
-  toast(t(proprio ? 'proprio.active' : 'proprio.desactive'));
-  if (proprio) chargerTelechargements();
+  if (getEtat().proprio) {
+    setEtat({ proprio: false });
+    toast(t('proprio.desactive'));
+    return;
+  }
+  ouvrirDialogue({ titre: t('proprio.badge'), ton: 'cle', haut: true, corps: <FormulaireMotDePasse />, actions: [] });
+}
+
+export function ouvrirProprio() {
+  setEtat({ proprio: true });
+  toast(t('proprio.active'));
+  chargerTelechargements();
 }
 
 // ---------- Ouvrir, partager, copier ----------

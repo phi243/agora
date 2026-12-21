@@ -39,7 +39,7 @@ writeFileSync(
       paquet: 'io.github.phi243.agora',
       version,
       versionCode: maj * 10000 + min * 100 + pat,
-      descriptionCourte: 'Toutes mes applis en un lieu.',
+      descriptionCourte: 'Toutes mes applis, au même endroit.',
       description:
         "Agora réunit toutes mes applis au même endroit.\n\n- Installe une appli en un geste\n- Vois les mises à jour et ce qui a changé depuis ta version\n- Garde le catalogue même sans connexion",
       notesTechniques: `React + Vite + Capacitor. Construit et signé en local (scripts/apk.mjs).`,

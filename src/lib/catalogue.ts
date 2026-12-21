@@ -39,6 +39,7 @@ export interface Appli {
   descriptionCourte: string;
   description: string;
   icone: string | null;
+  couleur?: string | null;
   captures: string[];
   versions: Version[];
 }
@@ -58,10 +59,12 @@ export interface AppliInstallee {
   certificat: string | null;
 }
 
-export const estNatif = () => Capacitor.isNativePlatform();
+// « ?simu » (seulement pendant le développement) : la page se comporte comme l'appli Android, avec de fausses applis installées.
+export const SIMU = import.meta.env.DEV && new URLSearchParams(location.search).has('simu');
+export const estNatif = () => Capacitor.isNativePlatform() || SIMU;
 
 export function baseCatalogue(): string {
-  if (estNatif()) return SITE;
+  if (Capacitor.isNativePlatform()) return SITE;
   const env = import.meta.env.VITE_CATALOGUE_BASE as string | undefined;
   return env || new URL('./', document.baseURI).href;
 }
@@ -114,6 +117,17 @@ export function derniereTest(a: Appli): Version | null {
   if (!t) return null;
   if (!d || d.versionCode == null || t.versionCode == null || t.versionCode > d.versionCode) return t;
   return null;
+}
+
+// Le plus récent en premier (date de mise en ligne de la dernière version publique).
+export function parNouveaute(a: Appli, b: Appli): number {
+  return String(derniere(b)?.publieeLe ?? '').localeCompare(String(derniere(a)?.publieeLe ?? ''));
+}
+
+// La première phrase des nouveautés, sans puce ni mise en forme.
+export function resumeNotes(v: Version | null): string {
+  const ligne = (v?.notes || '').split('\n').map((l) => l.trim()).find((l) => l && !l.startsWith('#'));
+  return (ligne || '').replace(/^[-*•]\s+/, '').replace(/\*\*|`/g, '').replace(/\[([^\]]+)\]\([^)]*\)/g, '$1');
 }
 
 export function visibleAuCatalogue(a: Appli, proprio: boolean): boolean {

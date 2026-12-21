@@ -1,21 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Icône d'Agora : un temple (fronton et colonnes), au trait, dans la zone sûre de 66 dp. -->
+<!-- Icône à une seule couleur (icônes thématisées d'Android) : le temple. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="108dp"
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
-    <group
-        android:scaleX="1.75"
-        android:scaleY="1.75"
-        android:translateX="29.5"
-        android:translateY="29.5">
-        <path
-            android:pathData="M3,10 L14,4 L25,10 Z M4,24 L24,24 M7,13 L7,21 M11.5,13 L11.5,21 M16.5,13 L16.5,21 M21,13 L21,21"
-            android:strokeColor="#FFFFFF"
-            android:strokeWidth="1.8"
-            android:strokeLineCap="round"
-            android:strokeLineJoin="round"
-            android:fillColor="#00000000" />
-    </group>
+    <path android:fillColor="#FFFFFF" android:pathData="M54,35 L79,48.2 L29,48.2 Z" />
+    <path android:fillColor="#FFFFFF" android:pathData="M31.5,50.4 H76.5 V54 H31.5 Z" />
+    <path android:fillColor="#FFFFFF" android:pathData="M35.6,56 h5.6 V69.6 h-5.6 Z" />
+    <path android:fillColor="#FFFFFF" android:pathData="M46.2,56 h5.6 V69.6 h-5.6 Z" />
+    <path android:fillColor="#FFFFFF" android:pathData="M56.4,56 h5.6 V69.6 h-5.6 Z" />
+    <path android:fillColor="#FFFFFF" android:pathData="M67,56 h5.6 V69.6 h-5.6 Z" />
+    <path android:fillColor="#FFFFFF" android:pathData="M29,71.8 H79 V77 H29 Z" />
 </vector>

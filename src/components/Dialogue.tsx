@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react';
 import { fermerDialogue, useEtat } from '../lib/store';
 import { t } from '../i18n';
-import { IcoAlerte, IcoFermer, IcoInfo } from './Icones';
+import { IcoAlerte, IcoCle, IcoFermer, IcoInfo } from './Icones';
 
 // Boîte de dialogue au style d'Agora (jamais de popup système grise).
 export function Dialogue() {
@@ -12,12 +12,12 @@ export function Dialogue() {
   useEffect(() => {
     if (!d) return;
     precedent.current = document.activeElement as HTMLElement;
-    const premier = boite.current?.querySelector<HTMLElement>('[data-principal]') || boite.current?.querySelector<HTMLElement>('button');
+    const premier = boite.current?.querySelector<HTMLElement>('[data-focus]') || boite.current?.querySelector<HTMLElement>('[data-principal]') || boite.current?.querySelector<HTMLElement>('button');
     premier?.focus();
     const clavier = (e: KeyboardEvent) => {
       if (e.key === 'Escape') fermerDialogue();
       if (e.key === 'Tab' && boite.current) {
-        const f = boite.current.querySelectorAll<HTMLElement>('button, a[href]');
+        const f = boite.current.querySelectorAll<HTMLElement>('button:not(:disabled), a[href], input');
         if (!f.length) return;
         const [a, z] = [f[0], f[f.length - 1]];
         if (e.shiftKey && document.activeElement === a) {
@@ -54,7 +54,7 @@ export function Dialogue() {
   }
 
   return (
-    <div className="voile" onClick={fermerDialogue}>
+    <div className={d.haut ? 'voile voile-haut' : 'voile'} onClick={fermerDialogue}>
       <div
         className={`dialogue dialogue-${d.ton ?? 'info'}`}
         role="alertdialog"
@@ -65,13 +65,13 @@ export function Dialogue() {
         onClick={(e) => e.stopPropagation()}
       >
         <div className="dialogue-tete">
-          <span className="dialogue-symbole">{d.ton === 'alerte' ? <IcoAlerte /> : <IcoInfo />}</span>
+          <span className="dialogue-symbole">{d.ton === 'alerte' ? <IcoAlerte taille={26} /> : d.ton === 'cle' ? <IcoCle taille={26} /> : <IcoInfo taille={26} />}</span>
           <h2 id="dialogue-titre">{d.titre}</h2>
         </div>
         <div id="dialogue-corps" className="dialogue-corps">
           {d.corps}
         </div>
-        <div className="dialogue-actions">
+        {d.actions.length > 0 && <div className="dialogue-actions">
           {d.actions.map((a, i) => (
             <button
               key={i}
@@ -85,7 +85,7 @@ export function Dialogue() {
               {a.libelle}
             </button>
           ))}
-        </div>
+        </div>}
       </div>
     </div>
   );

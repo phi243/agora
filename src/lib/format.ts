@@ -16,6 +16,14 @@ export function formatDateCourte(iso?: string | null): string {
   return new Intl.DateTimeFormat(locale(), { day: 'numeric', month: 'short' }).format(d);
 }
 
+export function formatMois(iso?: string | null): string {
+  if (!iso) return '';
+  const d = new Date(iso.length === 10 ? `${iso}T12:00:00` : iso);
+  if (Number.isNaN(d.getTime())) return iso;
+  const m = new Intl.DateTimeFormat(locale(), { month: 'long', year: 'numeric' }).format(d);
+  return m[0].toUpperCase() + m.slice(1);
+}
+
 export function formatDateHeure(iso?: string | null): string {
   if (!iso) return '';
   const d = new Date(iso);
@@ -23,6 +31,11 @@ export function formatDateHeure(iso?: string | null): string {
   const jour = formatDate(iso);
   const heure = new Intl.DateTimeFormat(locale(), { hour: '2-digit', minute: '2-digit' }).format(d);
   return `${jour} à ${heure}`;
+}
+
+// Espaces insécables du français : « : », « ? », « ! », « ; » et les guillemets ne commencent jamais une ligne tout seuls.
+export function typo(texte: string): string {
+  return texte.replace(/ ([:;?!»])/g, '\u00a0$1').replace(/« /g, '«\u00a0');
 }
 
 export function formatTaille(octets?: number | null): string {

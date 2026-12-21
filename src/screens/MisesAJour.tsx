@@ -1,32 +1,39 @@
+import type { ReactNode } from 'react';
 import { t } from '../i18n';
-import { aUneMiseAJour, derniere, visibleAuCatalogue, type Appli } from '../lib/catalogue';
+import { aUneMiseAJour, derniere, resumeNotes, visibleAuCatalogue, type Appli } from '../lib/catalogue';
 import { toutMettreAJour } from '../lib/actions';
+import { styleAppli } from '../lib/couleurs';
 import { aller } from '../lib/route';
 import { useEtat } from '../lib/store';
+import { typo } from '../lib/format';
 import { BoutonAction } from '../components/BoutonAction';
 import { IconeAppli } from '../components/IconeAppli';
+import { Couronne } from '../components/Paysage';
 import { BadgeProprio, BandeauHorsLigne } from '../components/Structure';
 
-function Ligne({ appli, sousTitre }: { appli: Appli; sousTitre: string }) {
+function Ligne({ appli, sousTitre, children }: { appli: Appli; sousTitre: string; children?: ReactNode }) {
   return (
-    <li className="ligne-appli">
-      <a
-        href={`#/appli/${appli.id}`}
-        className="ligne-appli-lien"
-        onClick={(e) => {
-          e.preventDefault();
-          aller(`appli/${appli.id}`);
-        }}
-      >
-        <IconeAppli appli={appli} taille={48} />
-        <div className="ligne-appli-texte">
-          <span className="ligne-appli-nom">{appli.nom}</span>
-          <span className="ligne-appli-meta">{sousTitre}</span>
+    <li className={children ? 'ligne-maj' : undefined} style={children ? styleAppli(appli) : undefined}>
+      <div className="ligne-appli">
+        <a
+          href={`#/appli/${appli.id}`}
+          className="ligne-appli-lien"
+          onClick={(e) => {
+            e.preventDefault();
+            aller(`appli/${appli.id}`);
+          }}
+        >
+          <IconeAppli appli={appli} taille={52} />
+          <div className="ligne-appli-texte">
+            <span className="ligne-appli-nom">{appli.nom}</span>
+            <span className="ligne-appli-meta">{sousTitre}</span>
+          </div>
+        </a>
+        <div className="ligne-appli-action">
+          <BoutonAction appli={appli} />
         </div>
-      </a>
-      <div className="ligne-appli-action">
-        <BoutonAction appli={appli} />
       </div>
+      {children}
     </li>
   );
 }
@@ -43,50 +50,53 @@ export function MisesAJour() {
   return (
     <div className="ecran">
       <header className="entete-simple">
-        <h1 className="titre-fiche">{t('maj.titre')}</h1>
+        <h1 className="titre-ecran">{t('maj.titre')}</h1>
         <BadgeProprio />
       </header>
       <main className="contenu">
         <BandeauHorsLigne />
         {majs.length === 0 ? (
-          <section className="carte carte-contour">
-            <h2 className="carte-titre">{t('maj.aucune')}</h2>
-            <p className="petit sourdine">{t('maj.aucuneTexte')}</p>
+          <section className="tout-a-jour">
+            <Couronne />
+            <h2 className="titre-fiche">{t('maj.aucune')}</h2>
+            <p className="sourdine">{t('maj.aucuneTexte')}</p>
           </section>
         ) : (
-          <>
-            <div className="rangee-titre">
-              <h2 className="etiquette-section">{t('maj.disponibles')} · {majs.length}</h2>
-              <button className="bouton bouton-compact bouton-egee" onClick={() => toutMettreAJour()}>
-                {t('boutons.toutMettreAJour')}
-              </button>
-            </div>
-            <ul className="liste-applis">
+          <section className="bloc">
+            <h2 className="titre-section">{t('catalogue.majDispo', { n: majs.length })}</h2>
+            <ul className="liste-maj">
               {majs.map((a) => (
-                <Ligne key={a.id} appli={a} sousTitre={t('maj.deA', { de: installees[a.paquet!].versionName, a: derniere(a)!.version })} />
+                <Ligne key={a.id} appli={a} sousTitre={t('maj.deA', { de: installees[a.paquet!].versionName, a: derniere(a)!.version })}>
+                  <p className="ligne-maj-note">{typo(resumeNotes(derniere(a))) || t('fiche.pasDeNotes')}</p>
+                </Ligne>
               ))}
             </ul>
-          </>
+            {majs.length > 1 && (
+              <button className="bouton bouton-grand bouton-terre" onClick={() => toutMettreAJour()}>
+                {t('boutons.toutMettreAJour')}
+              </button>
+            )}
+          </section>
         )}
         {aJour.length > 0 && (
-          <>
-            <h2 className="etiquette-section">{t('maj.aJour')} · {aJour.length}</h2>
+          <section className="bloc">
+            <h2 className="titre-section">{t('maj.aJour')}</h2>
             <ul className="liste-applis">
               {aJour.map((a) => (
                 <Ligne key={a.id} appli={a} sousTitre={`v${installees[a.paquet!].versionName}`} />
               ))}
             </ul>
-          </>
+          </section>
         )}
         {absentes.length > 0 && (
-          <>
-            <h2 className="etiquette-section">{t('maj.nonInstallees')} · {absentes.length}</h2>
+          <section className="bloc">
+            <h2 className="titre-section">{t('maj.nonInstallees')}</h2>
             <ul className="liste-applis">
               {absentes.map((a) => (
                 <Ligne key={a.id} appli={a} sousTitre={`v${derniere(a)!.version}`} />
               ))}
             </ul>
-          </>
+          </section>
         )}
       </main>
     </div>

@@ -5,12 +5,12 @@ import { basculerProprio } from '../lib/actions';
 import { aller, retour, useRoute } from '../lib/route';
 import { useEtat } from '../lib/store';
 import { formatDateHeure } from '../lib/format';
-import { Frise, IcoCle, IcoGrille, IcoHorsLigne, IcoMaj, IcoReglages, IcoRetour, Logo } from './Icones';
+import { IcoCle, IcoGrille, IcoHorsLigne, IcoMaj, IcoReglages, IcoRetour, Logo } from './Icones';
 
 // Le logo : un appui long de 3 secondes active ou désactive le mode propriétaire (geste caché).
 // Sur Android, le navigateur interrompt parfois le geste (pointercancel) : on ne l'annule donc
 // que si le doigt se lève ou bouge vraiment.
-export function LogoAgora({ taille = 34 }: { taille?: number }) {
+export function LogoAgora({ taille = 52 }: { taille?: number }) {
   const minuteur = useRef<number | null>(null);
   const depart = useRef<{ x: number; y: number } | null>(null);
   const stop = () => {
@@ -60,16 +60,14 @@ export function BadgeProprio() {
   );
 }
 
-export function EnteteEcran({ titre, surTitre, defautRetour = '', droite }: { titre?: string; surTitre?: string; defautRetour?: string; droite?: ReactNode }) {
+// Barre du haut d'une fiche ou de l'historique : elle reste visible quand on défile.
+export function EnteteEcran({ titre, defautRetour = '', droite }: { titre?: string; defautRetour?: string; droite?: ReactNode }) {
   return (
     <div className="entete-ecran">
-      <button className="bouton-icone" onClick={() => retour(defautRetour)} aria-label={t('commun.retour')}>
+      <button className="bouton-rond" onClick={() => retour(defautRetour)} aria-label={t('commun.retour')}>
         <IcoRetour />
       </button>
-      <div className="entete-ecran-titre">
-        {surTitre && <span className="sourdine">{surTitre}</span>}
-        {titre && <span>{titre}</span>}
-      </div>
+      <div className="entete-ecran-titre">{titre}</div>
       <div className="entete-ecran-droite">
         <BadgeProprio />
         {droite}
@@ -100,28 +98,32 @@ export function BarreNav() {
   const n = estNatif()
     ? (catalogue?.applis || []).filter((a) => a.paquet && aUneMiseAJour(a, installees[a.paquet])).length
     : 0;
-  const onglets = [
+  const onglets: { cle: string; chemin: string; libelle: string; nombre?: number; Ico: typeof IcoMaj; actif: boolean }[] = [
     { cle: 'catalogue', chemin: '', libelle: t('nav.catalogue'), Ico: IcoGrille, actif: route.ecran === 'catalogue' || route.ecran === 'fiche' || route.ecran === 'historique' },
     ...(estNatif()
-      ? [{ cle: 'maj', chemin: 'mises-a-jour', libelle: n ? t('nav.misesAJourN', { n }) : t('nav.misesAJour'), Ico: IcoMaj, actif: route.ecran === 'misesAJour' }]
+      ? [{ cle: 'maj', chemin: 'mises-a-jour', libelle: t('nav.misesAJour'), nombre: n, Ico: IcoMaj, actif: route.ecran === 'misesAJour' }]
       : []),
     { cle: 'reglages', chemin: 'reglages', libelle: t('nav.reglages'), Ico: IcoReglages, actif: route.ecran === 'reglages' },
   ];
   return (
     <nav className="barre-nav" aria-label={t('nav.principale')}>
       <div className="barre-nav-interne" style={{ gridTemplateColumns: `repeat(${onglets.length}, minmax(0, 1fr))` }}>
-        {onglets.map(({ cle, chemin, libelle, Ico, actif }) => (
+        {onglets.map(({ cle, chemin, libelle, nombre, Ico, actif }) => (
           <a
             key={cle}
             href={`#/${chemin}`}
             className={actif ? 'onglet actif' : 'onglet'}
             aria-current={actif ? 'page' : undefined}
+            aria-label={nombre ? t('nav.misesAJourN', { n: nombre }) : undefined}
             onClick={(e) => {
               e.preventDefault();
               aller(chemin);
             }}
           >
-            <Ico />
+            <span className="onglet-ico">
+              <Ico />
+              {!!nombre && <span className="onglet-nombre">{nombre}</span>}
+            </span>
             <span>{libelle}</span>
           </a>
         ))}
@@ -129,5 +131,3 @@ export function BarreNav() {
     </nav>
   );
 }
-
-export { Frise };

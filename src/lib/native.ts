@@ -1,5 +1,11 @@
 import { registerPlugin, type PluginListenerHandle } from '@capacitor/core';
-import type { AppliInstallee } from './catalogue';
+import { SIMU, type AppliInstallee } from './catalogue';
+
+const APPLIS_SIMU: Record<string, AppliInstallee> = {
+  'com.philippetankoy.chronochasseur': { versionCode: 46, versionName: '1.13.0', certificat: null },
+  'com.cinecheck.app': { versionCode: 99999999, versionName: '2.75.0', certificat: null },
+  'io.github.phi243.agora': { versionCode: 99999, versionName: __APP_VERSION__, certificat: null },
+};
 
 export interface ResultatInstallation {
   statut: 'succes' | 'annulee' | 'conflit' | 'stockage' | 'bloquee' | 'incompatible' | 'invalide' | 'echec';
@@ -29,13 +35,13 @@ export interface AgoraNativePlugin {
 export const AgoraNative = registerPlugin<AgoraNativePlugin>('AgoraNative', {
   web: () => ({
     async getInstalledApps() {
-      return { apps: {} };
+      return { apps: SIMU ? APPLIS_SIMU : {} };
     },
     async getSelf() {
       return { packageName: 'web', versionCode: 0, versionName: __APP_VERSION__ };
     },
     async canInstall() {
-      return { allowed: false };
+      return { allowed: SIMU };
     },
     async openInstallSettings() {
       return { allowed: false };

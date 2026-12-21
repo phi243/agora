@@ -1,8 +1,8 @@
 import { useEffect } from 'react';
 import { App as AppNative } from '@capacitor/app';
-import { SystemBars, SystemBarsStyle } from '@capacitor/core';
 import { estNatif } from './lib/catalogue';
 import { chargerCatalogue, chargerTelechargements, rafraichirInstallees } from './lib/actions';
+import { majBarre } from './lib/barre';
 import { estRacine, retour, useRoute } from './lib/route';
 import { fermerDialogue, getEtat, useEtat } from './lib/store';
 import { Dialogue, Toast } from './components/Dialogue';
@@ -20,8 +20,7 @@ function useTheme() {
     const appliquer = () => {
       const sombre = theme === 'sombre' || (theme === 'auto' && mq.matches);
       document.documentElement.dataset.theme = sombre ? 'sombre' : 'clair';
-      document.querySelectorAll('meta[name="theme-color"]').forEach((m) => m.setAttribute('content', sombre ? '#12161D' : '#F5F2EB'));
-      if (estNatif()) SystemBars.setStyle({ style: sombre ? SystemBarsStyle.Dark : SystemBarsStyle.Light }).catch(() => undefined);
+      majBarre();
     };
     appliquer();
     mq.addEventListener('change', appliquer);

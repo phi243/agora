@@ -3,7 +3,7 @@
 // Lancé par la GitHub Action « Catalogue » à chaque release publiée, modifiée ou supprimée.
 // Usage : node scripts/build-catalog.mjs <dossier-de-sortie>
 // Variables : GITHUB_REPOSITORY (ex. phi243/agora), GITHUB_TOKEN (facultatif mais conseillé).
-// Aucune dépendance : Node 20+ suffit.
+// Node 20+ suffit ; « sharp » (déjà installé pour les icônes) sert à trouver la couleur de chaque appli.
 
 import { createHash } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
@@ -52,6 +52,21 @@ async function downloadAsset(asset) {
   if (!res.ok) throw new Error(`téléchargement de ${asset.name} : ${res.status}`);
   return Buffer.from(await res.arrayBuffer());
 }
+
+// Télécharge plusieurs petits fichiers en même temps (8 à la fois), pour ne pas attendre chacun son tour.
+const enAvance = new Map();
+async function prendreEnAvance(assets) {
+  const file = [...assets];
+  await Promise.all(
+    Array.from({ length: 8 }, async () => {
+      for (let a = file.shift(); a; a = file.shift()) {
+        const contenu = await downloadAsset(a).catch(() => null); // en cas d'échec, on réessaiera au moment voulu
+        if (contenu) enAvance.set(a.id, contenu);
+      }
+    }),
+  );
+}
+const lireAsset = async (asset) => enAvance.get(asset.id) ?? downloadAsset(asset);
 
 async function listReleases() {
   const all = [];
@@ -131,6 +146,34 @@ function inspectApk(buffer) {
   return out;
 }
 
+// La couleur d'une appli : la teinte vive qui occupe le plus de place dans son icône.
+async function couleurDominante(buffer) {
+  try {
+    const { default: sharp } = await import('sharp');
+    const data = await sharp(buffer).resize(48, 48, { fit: 'cover' }).flatten({ background: '#ffffff' }).removeAlpha().raw().toBuffer();
+    const cases = new Map();
+    for (let i = 0; i < data.length; i += 3) {
+      const [r, g, b] = [data[i], data[i + 1], data[i + 2]];
+      const max = Math.max(r, g, b), min = Math.min(r, g, b);
+      const satu = max ? (max - min) / max : 0;
+      if (max < 60 || satu < 0.25) continue; // ni noir, ni gris, ni blanc
+      const d = max - min;
+      const teinte = (max === r ? ((g - b) / d + 6) % 6 : max === g ? (b - r) / d + 2 : (r - g) / d + 4) * 60;
+      const k = Math.round(teinte / 20) % 18;
+      const c = cases.get(k) || { poids: 0, r: 0, g: 0, b: 0 };
+      const p = satu * (max / 255);
+      c.poids += p; c.r += r * p; c.g += g * p; c.b += b * p;
+      cases.set(k, c);
+    }
+    const c = [...cases.values()].sort((a, b) => b.poids - a.poids)[0];
+    if (!c || c.poids < 20) return null;
+    return `#${[c.r, c.g, c.b].map((x) => Math.round(x / c.poids).toString(16).padStart(2, '0')).join('')}`;
+  } catch (e) {
+    console.warn('couleur :', e.message);
+    return null;
+  }
+}
+
 function compareVersions(a, b) {
   const pa = String(a).split(/[.+-]/).map((x) => (/^\d+$/.test(x) ? Number(x) : x));
   const pb = String(b).split(/[.+-]/).map((x) => (/^\d+$/.test(x) ? Number(x) : x));
@@ -152,6 +195,7 @@ async function main() {
   const releases = (await listReleases()).filter((r) => !r.draft);
   const cache = await previousCatalog();
   const parApp = new Map();
+  await prendreEnAvance(releases.flatMap((r) => (r.assets || []).filter((a) => a.name === 'fiche.json')));
 
   for (const r of releases) {
     const tag = r.tag_name;
@@ -169,7 +213,7 @@ async function main() {
     }
     let fiche;
     try {
-      fiche = JSON.parse((await downloadAsset(ficheAsset)).toString('utf8').replace(/^\uFEFF/, ''));
+      fiche = JSON.parse((await lireAsset(ficheAsset)).toString('utf8').replace(/^\uFEFF/, ''));
     } catch (e) {
       probleme(tag, `fiche.json illisible (${e.message})`);
       continue;
@@ -275,10 +319,13 @@ async function main() {
     const mediaDir = join(OUT, 'media', id);
     mkdirSync(mediaDir, { recursive: true });
 
+    let couleur = null;
     const copier = async (asset, tag) => {
       const safe = `${tag}-${asset.name}`.replace(/[^A-Za-z0-9._-]/g, '_');
       try {
-        writeFileSync(join(mediaDir, safe), await downloadAsset(asset));
+        const image = await lireAsset(asset);
+        writeFileSync(join(mediaDir, safe), image);
+        if (/^icone\./i.test(asset.name)) couleur = await couleurDominante(image);
         return `media/${id}/${safe}`;
       } catch (e) {
         probleme(tag, `image ${asset.name} non copiée (${e.message})`);
@@ -287,6 +334,7 @@ async function main() {
     };
     const avecIcone = [reference, ...entrees].find((e) => e.meta.icone);
     const avecCaptures = [reference, ...entrees].find((e) => e.meta.captures.length);
+    await prendreEnAvance([avecIcone?.meta.icone, ...(avecCaptures?.meta.captures.slice(0, 10) || [])].filter(Boolean));
     const icone = avecIcone ? await copier(avecIcone.meta.icone, avecIcone.version.tag) : null;
     const captures = [];
     if (avecCaptures) {
@@ -306,6 +354,7 @@ async function main() {
       descriptionCourte: pick('descriptionCourte') || '',
       description: pick('description') || '',
       icone,
+      couleur,
       captures,
       versions: entrees.map((e) => e.version),
     });

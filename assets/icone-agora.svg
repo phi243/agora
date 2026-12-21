@@ -1,7 +1,19 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
-  <rect width="512" height="512" rx="0" fill="#1C2230"/>
-  <g transform="translate(132 132) scale(8.857)" fill="none" stroke="#F5F2EB" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-    <path d="M3 10 L14 4 L25 10 Z"/><path d="M4 24 H24"/>
-    <path d="M7 13 V21"/><path d="M11.5 13 V21"/><path d="M16.5 13 V21"/><path d="M21 13 V21"/>
-  </g>
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="18 18 72 72">
+  <rect x="0" y="0" width="108" height="108" fill="#1D5FE0"/>
+  <path d="M67.5,40 m-14,0 a14,14 0 1,0 28,0 a14,14 0 1,0 -28,0 Z" fill="#FFD257"/>
+  <path d="M0,78 H108 V108 H0 Z" fill="#0B3A9B"/>
+  <path d="M54,35 L79,48.2 L29,48.2 Z" fill="#FFFFFF"/>
+  <path d="M54,39 L69.4,46.6 L38.6,46.6 Z" fill="#E2562C"/>
+  <path d="M31.5,49.4 H76.5 V54.6 H31.5 Z" fill="#FFFFFF"/>
+  <path d="M31.5,52.8 H76.5 V54.6 H31.5 Z" fill="#C3D4F0"/>
+  <path d="M35.6,54.6 h5.6 V71 h-5.6 Z" fill="#FFFFFF"/>
+  <path d="M39.2,54.6 h2 V71 h-2 Z" fill="#AFC4EA"/>
+  <path d="M46.2,54.6 h5.6 V71 h-5.6 Z" fill="#FFFFFF"/>
+  <path d="M49.8,54.6 h2 V71 h-2 Z" fill="#AFC4EA"/>
+  <path d="M56.4,54.6 h5.6 V71 h-5.6 Z" fill="#FFFFFF"/>
+  <path d="M60,54.6 h2 V71 h-2 Z" fill="#AFC4EA"/>
+  <path d="M67,54.6 h5.6 V71 h-5.6 Z" fill="#FFFFFF"/>
+  <path d="M70.6,54.6 h2 V71 h-2 Z" fill="#AFC4EA"/>
+  <path d="M32,71 H76 V74.4 H32 Z" fill="#FFFFFF"/>
+  <path d="M29,74.4 H79 V78 H29 Z" fill="#C3D4F0"/>
 </svg>

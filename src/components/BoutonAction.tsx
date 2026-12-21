@@ -26,7 +26,7 @@ export function BoutonAction({ appli, taille = 'normal', version }: { appli: App
 
   if (appli.type === 'site' && appli.lienSite) {
     return (
-      <button className={`${classe} bouton-terre`} onClick={() => ouvrirLien(appli.lienSite!)}>
+      <button className={`${classe} bouton-principal`} onClick={() => ouvrirLien(appli.lienSite!)}>
         {taille === 'grand' ? t('boutons.ouvrirSite') : t('boutons.visiter')}
         {taille === 'grand' && <IcoExterne />}
       </button>
@@ -36,7 +36,7 @@ export function BoutonAction({ appli, taille = 'normal', version }: { appli: App
 
   if (!estNatif()) {
     return (
-      <a className={`${classe} bouton-terre`} href={v.apk.url} download>
+      <a className={`${classe} bouton-principal`} href={v.apk.url} download>
         {taille === 'grand' && <IcoTelecharger />}
         {taille === 'grand' ? t('boutons.telechargerApk') : t('boutons.telecharger')}
       </a>
@@ -68,14 +68,14 @@ export function BoutonAction({ appli, taille = 'normal', version }: { appli: App
   }
   if (!inst) {
     return (
-      <button className={`${classe} bouton-terre`} onClick={() => installer(appli, v)}>
+      <button className={`${classe} bouton-principal`} onClick={() => installer(appli, v)}>
         {t('boutons.installer')}
       </button>
     );
   }
   if (aUneMiseAJour(appli, inst)) {
     return (
-      <button className={`${classe} bouton-egee`} onClick={() => installer(appli, v)}>
+      <button className={`${classe} bouton-terre`} onClick={() => installer(appli, v)}>
         {t('boutons.mettreAJour')}
       </button>
     );
@@ -84,7 +84,7 @@ export function BoutonAction({ appli, taille = 'normal', version }: { appli: App
     return <span className={`${classe} bouton-etat`}>{t('boutons.aJour')}</span>;
   }
   return (
-    <button className={`${classe} bouton-contour`} onClick={() => ouvrirAppli(appli)}>
+    <button className={`${classe} bouton-doux`} onClick={() => ouvrirAppli(appli)}>
       {t('boutons.ouvrir')}
     </button>
   );

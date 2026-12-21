@@ -1,7 +1,9 @@
 import { t } from '../i18n';
 import { derniere, versionsVisibles, type Appli } from '../lib/catalogue';
 import { useEtat } from '../lib/store';
-import { formatDate } from '../lib/format';
+import { styleAppli } from '../lib/couleurs';
+import { formatDate, formatMois } from '../lib/format';
+import { IconeAppli } from '../components/IconeAppli';
 import { DetailsTechniques } from '../components/DetailsTechniques';
 import { Notes } from '../components/Notes';
 import { BandeauHorsLigne, EnteteEcran } from '../components/Structure';
@@ -14,23 +16,28 @@ export function Historique({ appli }: { appli: Appli }) {
   const versions = versionsVisibles(appli, proprio);
 
   return (
-    <div className="ecran">
-      <EnteteEcran surTitre={appli.nom} defautRetour={`appli/${appli.id}`} />
+    <div className="ecran ecran-historique" style={styleAppli(appli)}>
+      <EnteteEcran titre={appli.nom} defautRetour={`appli/${appli.id}`} />
       <main className="contenu">
-        <h1 className="titre-fiche">{t('historique.titre')}</h1>
+        <div className="histo-tete">
+          <IconeAppli appli={appli} taille={56} />
+          <div>
+            <h1 className="titre-ecran">{t('historique.titre')}</h1>
+            <p className="sourdine">{t('fiche.nbVersions', { n: versions.length })}</p>
+          </div>
+        </div>
         <BandeauHorsLigne />
         <ol className="frise-versions">
           {versions.map((v, i) => {
             const estDerniere = d?.tag === v.tag;
             const estInstallee = !!inst && v.versionCode != null && v.versionCode === inst.versionCode;
             const classePoint = estDerniere ? 'point point-plein' : estInstallee ? 'point point-egee' : v.test ? 'point point-test' : 'point';
+            const mois = formatMois(v.date);
             return (
               <li key={v.tag} className="frise-item">
-                <div className="frise-axe" aria-hidden>
-                  <span className={classePoint} />
-                  {i < versions.length - 1 && <span className="frise-trait" />}
-                </div>
-                <div className="frise-contenu">
+                {(i === 0 || formatMois(versions[i - 1].date) !== mois) && <h2 className="frise-mois">{mois}</h2>}
+                <span className={classePoint} aria-hidden />
+                <div className={estDerniere ? 'frise-contenu frise-derniere' : 'frise-contenu'}>
                   <div className="version-ligne">
                     <span className="numero-version">{v.version}</span>
                     <span className="sourdine petit">{formatDate(v.date)}</span>

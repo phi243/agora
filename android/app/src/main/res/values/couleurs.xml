@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="agora_encre">#1C2230</color>
-    <color name="agora_fond">#F5F2EB</color>
-    <color name="agora_terre">#A3452A</color>
+    <color name="agora_ciel">#1D5FE0</color>
+    <color name="agora_fond">#FFFFFF</color>
+    <color name="agora_terre">#C8400F</color>
 </resources>

@@ -1,7 +1,7 @@
 // Construit l'APK signé d'Agora sur ce PC : node scripts/apk.mjs
 // Résultat : ../sorties/agora-<version>.apk (hors du dépôt).
 import { execSync } from 'node:child_process';
-import { copyFileSync, existsSync, mkdirSync, readFileSync } from 'node:fs';
+import { copyFileSync, existsSync, mkdirSync, readFileSync, rmSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -21,6 +21,8 @@ env.ANDROID_HOME ||= join(process.env.LOCALAPPDATA || '', 'Android', 'Sdk');
 
 const run = (cmd, cwd = racine) => execSync(cmd, { cwd, stdio: 'inherit', env });
 run('npx vite build');
+// Le catalogue de travail (public/) ne va pas dans l'appli : elle lit celui du site.
+for (const f of ['catalog.json', 'media']) rmSync(join(racine, 'dist', f), { recursive: true, force: true });
 run('npx cap sync android');
 run(process.platform === 'win32' ? `"${join(racine, 'android', 'gradlew.bat')}" assembleRelease --no-daemon` : './gradlew assembleRelease --no-daemon', join(racine, 'android'));
 
