@@ -1,4 +1,4 @@
-import { useRef, type ReactNode } from 'react';
+import { useEffect, useRef, type ReactNode } from 'react';
 import { t } from '../i18n';
 import { aUneMiseAJour, estNatif } from '../lib/catalogue';
 import { basculerProprio } from '../lib/actions';
@@ -8,25 +8,40 @@ import { formatDateHeure } from '../lib/format';
 import { Frise, IcoCle, IcoGrille, IcoHorsLigne, IcoMaj, IcoReglages, IcoRetour, Logo } from './Icones';
 
 // Le logo : un appui long de 3 secondes active ou désactive le mode propriétaire (geste caché).
+// Sur Android, le navigateur interrompt parfois le geste (pointercancel) : on ne l'annule donc
+// que si le doigt se lève ou bouge vraiment.
 export function LogoAgora({ taille = 34 }: { taille?: number }) {
   const minuteur = useRef<number | null>(null);
+  const depart = useRef<{ x: number; y: number } | null>(null);
   const stop = () => {
     if (minuteur.current) window.clearTimeout(minuteur.current);
     minuteur.current = null;
+    depart.current = null;
   };
+  useEffect(() => {
+    window.addEventListener('touchend', stop);
+    window.addEventListener('mouseup', stop);
+    return () => {
+      window.removeEventListener('touchend', stop);
+      window.removeEventListener('mouseup', stop);
+    };
+  }, []);
   return (
     <div
       className="logo-geste"
-      onPointerDown={() => {
+      onPointerDown={(e) => {
         stop();
+        depart.current = { x: e.clientX, y: e.clientY };
         minuteur.current = window.setTimeout(() => {
           minuteur.current = null;
           basculerProprio();
         }, 3000);
       }}
+      onPointerMove={(e) => {
+        const d = depart.current;
+        if (d && Math.hypot(e.clientX - d.x, e.clientY - d.y) > 14) stop();
+      }}
       onPointerUp={stop}
-      onPointerCancel={stop}
-      onPointerLeave={stop}
       onContextMenu={(e) => e.preventDefault()}
     >
       <Logo taille={taille} />

@@ -1,4 +1,5 @@
 import { Capacitor } from '@capacitor/core';
+import { ecrireCle, lireCle } from './stockage';
 
 // Adresse publique du catalogue (GitHub Pages). L'appli Android la lit ; la page web lit le fichier voisin.
 export const SITE = 'https://phi243.github.io/agora/';
@@ -75,7 +76,7 @@ const CLE_CACHE = 'agora.catalogue';
 
 export function catalogueEnregistre(): { catalogue: Catalogue; enregistreLe: string } | null {
   try {
-    const brut = localStorage.getItem(CLE_CACHE);
+    const brut = lireCle(CLE_CACHE);
     return brut ? JSON.parse(brut) : null;
   } catch {
     return null;
@@ -90,11 +91,7 @@ export async function telechargerCatalogue(): Promise<Catalogue> {
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
     const cat = (await res.json()) as Catalogue;
     if (!cat || !Array.isArray(cat.applis)) throw new Error('catalogue invalide');
-    try {
-      localStorage.setItem(CLE_CACHE, JSON.stringify({ catalogue: cat, enregistreLe: new Date().toISOString() }));
-    } catch {
-      /* stockage plein : on garde la version en mémoire */
-    }
+    ecrireCle(CLE_CACHE, JSON.stringify({ catalogue: cat, enregistreLe: new Date().toISOString() }));
     return cat;
   } finally {
     clearTimeout(minuteur);

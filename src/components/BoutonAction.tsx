@@ -13,6 +13,7 @@ export function etiquetteTache(etape: string, recu?: number, total?: number) {
   }
   if (etape === 'verification') return t('boutons.verification');
   if (etape === 'installation') return t('boutons.installation');
+  if (etape === 'permission') return t('boutons.autorisation');
   return t('boutons.enAttente');
 }
 

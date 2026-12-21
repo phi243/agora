@@ -41,7 +41,8 @@
     "telechargementPct": "{pct} %",
     "verification": "Vérification…",
     "installation": "Installation…",
-    "enAttente": "En attente…"
+    "enAttente": "En attente…",
+    "autorisation": "Autorisation…"
   },
   "catalogue": {
     "titreSection": "Catalogue",

@@ -1,5 +1,6 @@
 import { useSyncExternalStore, type ReactNode } from 'react';
 import type { AppliInstallee, Catalogue } from './catalogue';
+import { ecrireCle, lireCle } from './stockage';
 
 export interface ActionDialogue {
   libelle: string;
@@ -42,7 +43,7 @@ export interface Etat {
 
 const lire = <T,>(cle: string, defaut: T): T => {
   try {
-    const v = localStorage.getItem(cle);
+    const v = lireCle(cle);
     return v == null ? defaut : (JSON.parse(v) as T);
   } catch {
     return defaut;
@@ -57,8 +58,8 @@ let etat: Etat = {
   installees: {},
   installeesConnues: false,
   peutInstaller: null,
-  proprio: lire('agora.proprio', false),
-  theme: lire<Theme>('agora.theme', 'auto'),
+  proprio: false,
+  theme: 'auto',
   taches: {},
   dialogue: null,
   toast: null,
@@ -68,6 +69,11 @@ let etat: Etat = {
 
 const abonnes = new Set<() => void>();
 
+// À appeler une fois le stockage chargé, avant le premier affichage.
+export function initialiserEtat() {
+  etat = { ...etat, proprio: lire('agora.proprio', false), theme: lire<Theme>('agora.theme', 'auto') };
+}
+
 export function getEtat() {
   return etat;
 }
@@ -75,8 +81,8 @@ export function getEtat() {
 export function setEtat(maj: Partial<Etat> | ((e: Etat) => Partial<Etat>)) {
   const partiel = typeof maj === 'function' ? maj(etat) : maj;
   etat = { ...etat, ...partiel };
-  if ('proprio' in partiel) localStorage.setItem('agora.proprio', JSON.stringify(etat.proprio));
-  if ('theme' in partiel) localStorage.setItem('agora.theme', JSON.stringify(etat.theme));
+  if ('proprio' in partiel) ecrireCle('agora.proprio', JSON.stringify(etat.proprio));
+  if ('theme' in partiel) ecrireCle('agora.theme', JSON.stringify(etat.theme));
   abonnes.forEach((f) => f());
 }
 
